@@ -1,0 +1,43 @@
+{
+  "id": "a4-persistence",
+  "title": "A file written to the root file system survives a reboot",
+  "status": "pass",
+  "ranAt": "2026-12-01T13:22:02.013Z",
+  "sdk": "0.3.0-261130-3ef745b",
+  "guest": {
+    "distro": "debian",
+    "memoryMiB": 512,
+    "cpus": 1,
+    "diskGiB": 8
+  },
+  "memory64": false,
+  "host": {
+    "os": "linux 7.2.13-200.fc44.x86_64",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz",
+    "threads": 8,
+    "memoryMiB": 15607,
+    "node": "v24.23.0"
+  },
+  "hostPeakRssMiB": 359,
+  "steps": [
+    {
+      "name": "disk grows to the requested size",
+      "status": "pass",
+      "ms": 530,
+      "detail": "7.8 GiB usable"
+    },
+    {
+      "name": "write 64 MiB, power off",
+      "status": "pass",
+      "ms": 1472,
+      "detail": "cfa01b86d46e438fdb07f3d65f4422c0f34db5b25971b28d098a1585a969fdd4  -"
+    },
+    {
+      "name": "same checksum after a cold boot",
+      "status": "pass",
+      "ms": 1716,
+      "detail": "cfa01b86d46e438fdb07f3d65f4422c0f34db5b25971b28d098a1585a969fdd4  -"
+    }
+  ]
+}

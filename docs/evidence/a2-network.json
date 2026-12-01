@@ -1,0 +1,42 @@
+{
+  "id": "a2-network",
+  "title": "DNS, HTTPS and apt from the guest",
+  "status": "pass",
+  "ranAt": "2026-12-01T13:06:34.521Z",
+  "sdk": "0.3.0-261130-3ef745b",
+  "guest": {
+    "distro": "debian",
+    "memoryMiB": 512,
+    "cpus": 1
+  },
+  "memory64": false,
+  "host": {
+    "os": "linux 7.2.13-200.fc44.x86_64",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz",
+    "threads": 8,
+    "memoryMiB": 15607,
+    "node": "v24.23.0"
+  },
+  "hostPeakRssMiB": 470,
+  "steps": [
+    {
+      "name": "dns",
+      "status": "pass",
+      "ms": 579,
+      "detail": "199.232.170.132 deb.debian.org"
+    },
+    {
+      "name": "https",
+      "status": "pass",
+      "ms": 1173,
+      "detail": "200"
+    },
+    {
+      "name": "apt-get update",
+      "status": "pass",
+      "ms": 29159,
+      "detail": "nginx 1.26.3-3+deb13u11, php8.4-fpm 8.4.28-1~deb13u1, mariadb-server 1:11.8.9+ds-0+deb13u1, valkey-server 8.1.1+dfsg1-3+deb13u3"
+    }
+  ]
+}

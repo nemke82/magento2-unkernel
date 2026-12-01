@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="15" role="img" aria-label="A browser and the Node host on your computer. The host runs a Debian guest with nginx, PHP-FPM, MariaDB, Valkey, OpenSearch and Docker. A disk image keeps the guest's data.">
+<style>
+.b{fill:#fff;stroke:#b9c2d0}.h{fill:#f4f6fa;stroke:#d5dbe5}.g{fill:#fff4ee;stroke:#f2a37c}.t{fill:#1b2230}.m{fill:#5b6678;font-size:13px}.l{stroke:#5b6678;stroke-width:1.6;fill:none;marker-end:url(#a)}.k{fill:#5b6678}
+@media (prefers-color-scheme:dark){.b{fill:#1c2230;stroke:#3d4759}.h{fill:#12161f;stroke:#2c3444}.g{fill:#2b1d17;stroke:#b5653d}.t{fill:#e8ecf3}.m{fill:#9aa6b8}.l{stroke:#9aa6b8}.k{fill:#9aa6b8}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="k" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="h" x="8" y="8" width="844" height="314" rx="14"/><text class="m" x="26" y="34">Your computer</text>
+<g text-anchor="middle">
+<rect class="b" x="28" y="90" width="150" height="66" rx="10"/><text class="t" x="103" y="118">Browser tab</text><text class="m" x="103" y="140">localhost</text>
+<rect class="b" x="248" y="90" width="170" height="66" rx="10"/><text class="t" x="333" y="118">Node.js host</text><text class="m" x="333" y="140">Unkernel SDK</text>
+<rect class="b" x="248" y="226" width="170" height="66" rx="10"/><text class="t" x="333" y="254">Disk image</text><text class="m" x="333" y="276">survives restarts</text>
+<text class="m" x="213" y="112">HTTP</text><text class="m" x="453" y="112">vsock</text>
+</g>
+<path class="l" d="M178 123H246"/><path class="l" d="M418 123H486"/><path class="l" d="M333 156V224"/>
+<rect class="g" x="488" y="48" width="346" height="256" rx="12"/><text class="t" x="506" y="76" font-weight="600">Debian on Linux in WebAssembly</text>
+<g text-anchor="middle">
+<rect class="b" x="506" y="94" width="148" height="48" rx="8"/><text class="t" x="580" y="123">nginx</text>
+<rect class="b" x="668" y="94" width="148" height="48" rx="8"/><text class="t" x="742" y="123">PHP-FPM 8.4</text>
+<rect class="b" x="506" y="156" width="148" height="48" rx="8"/><text class="t" x="580" y="185">MariaDB</text>
+<rect class="b" x="668" y="156" width="148" height="48" rx="8"/><text class="t" x="742" y="185">Valkey</text>
+<rect class="b" x="506" y="218" width="148" height="48" rx="8"/><text class="t" x="580" y="247">OpenSearch</text>
+<rect class="b" x="668" y="218" width="148" height="48" rx="8"/><text class="t" x="742" y="247">Docker</text>
+<text class="m" x="661" y="290">tested separately so far (nginx and PHP together)</text>
+</g></svg>

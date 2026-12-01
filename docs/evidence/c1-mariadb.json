@@ -1,0 +1,55 @@
+{
+  "id": "c1-mariadb",
+  "title": "MariaDB (guest package): queries, transactions, reboot",
+  "status": "pass",
+  "ranAt": "2026-12-01T13:10:17.550Z",
+  "sdk": "0.3.0-261130-3ef745b",
+  "guest": {
+    "distro": "debian",
+    "memoryMiB": 1024,
+    "cpus": 1,
+    "diskGiB": 8
+  },
+  "memory64": false,
+  "host": {
+    "os": "linux 7.2.13-200.fc44.x86_64",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz",
+    "threads": 8,
+    "memoryMiB": 15607,
+    "node": "v24.23.0"
+  },
+  "hostPeakRssMiB": 1005,
+  "steps": [
+    {
+      "name": "install",
+      "status": "pass",
+      "ms": 109237,
+      "detail": "mariadbd  Ver 11.8.9-MariaDB-0+deb13u1 from Debian for debian-linux-gnu on aarch64 (-- Please help get to 10k stars at https://github.com/MariaDB/Server)"
+    },
+    {
+      "name": "start",
+      "status": "pass",
+      "ms": 10144,
+      "detail": "mysqld is alive"
+    },
+    {
+      "name": "InnoDB insert, index lookup and rollback",
+      "status": "pass",
+      "ms": 7166,
+      "detail": "10000\t4242"
+    },
+    {
+      "name": "PHP-style TCP login on 127.0.0.1",
+      "status": "pass",
+      "ms": 2102,
+      "detail": "11.8.9-MariaDB-0+deb13u1 from Debian"
+    },
+    {
+      "name": "rows survive a guest reboot",
+      "status": "pass",
+      "ms": 25689,
+      "detail": "10000\nprobe.t\tcheck\tstatus\tOK"
+    }
+  ]
+}

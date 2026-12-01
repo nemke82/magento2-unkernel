@@ -1,0 +1,6 @@
+node_modules/
+*.img
+*.kwsnap
+*.log
+.env
+auth.json

@@ -1,0 +1,24 @@
+{
+  "name": "magento2-unkernel",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "unkernel": "0.3.0-261130-3ef745b"
+  },
+  "scripts": {
+    "probe": "node probes/run.ts",
+    "typecheck": "tsc -p .",
+    "compat": "node scripts/compatibility.ts",
+    "check": "tsc -p . && node scripts/compatibility.ts --check",
+    "demo": "node src/demo.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "a3-web",
+  "title": "nginx and PHP-FPM in the guest, reached from the host",
+  "status": "pass",
+  "ranAt": "2026-12-01T13:17:23.263Z",
+  "sdk": "0.3.0-261130-3ef745b",
+  "guest": {
+    "distro": "debian",
+    "memoryMiB": 1024,
+    "cpus": 1
+  },
+  "memory64": false,
+  "host": {
+    "os": "linux 7.2.13-200.fc44.x86_64",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz",
+    "threads": 8,
+    "memoryMiB": 15607,
+    "node": "v24.23.0"
+  },
+  "hostPeakRssMiB": 770,
+  "steps": [
+    {
+      "name": "install nginx and PHP 8.4",
+      "status": "pass",
+      "ms": 286469,
+      "detail": "nginx version: nginx/1.26.3\nPHP 8.4.28 (cli) (built: Nov 18 2026 10:55:31) (NTS)\nComposer version 2.8.8 2025-04-04 16:56:46"
+    },
+    {
+      "name": "required PHP extensions",
+      "status": "pass",
+      "ms": 844,
+      "detail": "26 present"
+    },
+    {
+      "name": "start both services",
+      "status": "pass",
+      "ms": 1219,
+      "detail": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+    },
+    {
+      "name": "static file from the host",
+      "status": "pass",
+      "ms": 16,
+      "detail": "200"
+    },
+    {
+      "name": "PHP-FPM response from the host",
+      "status": "pass",
+      "ms": 13,
+      "detail": "fpm-fcgi 8.4.28 hello"
+    },
+    {
+      "name": "20 parallel requests",
+      "status": "pass",
+      "ms": 55,
+      "detail": "all correct"
+    }
+  ]
+}
