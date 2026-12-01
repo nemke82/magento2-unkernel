@@ -43,6 +43,7 @@ export class Guest {
   readonly vm: KernelHandle;
   #servers: Server[] = [];
   #sockets = new Set<Socket>();
+  #running = new AbortController();
   private constructor(vm: KernelHandle) { this.vm = vm; }
 
   static async boot(opts: GuestOptions = {}): Promise<Guest> {
@@ -62,17 +63,32 @@ export class Guest {
   }
 
   /** Runs a shell script as root. Never throws for a non-zero exit. */
-  async try(script: string, timeoutMs = 120_000): Promise<RunResult> {
+  async try(script: string, timeoutMs = 120_000, input = ""): Promise<RunResult> {
     const r = await this.vm.exec("sh", ["-c", script], {
-      user: "root", signal: AbortSignal.timeout(timeoutMs),
+      user: "root", signal: AbortSignal.any([AbortSignal.timeout(timeoutMs), this.#running.signal]),
+      input,
       env: { DEBIAN_FRONTEND: "noninteractive", LC_ALL: "C.UTF-8" },
     });
     return { stdout: r.stdout, stderr: r.stderr, exitCode: r.exitCode };
   }
 
+  /** Writes a root-owned file. The content goes over stdin, so it is not on any command line. */
+  async writeFile(path: string, content: string): Promise<void> {
+    const r = await this.vm.exec("sh", ["-c", 'umask 077 && cat > "$1" && chmod 644 "$1"', "sh", path], {
+      user: "root", input: content, signal: AbortSignal.any([AbortSignal.timeout(60_000), this.#running.signal]),
+    });
+    if (r.exitCode !== 0) throw new GuestCommandError(`write ${path}`, r);
+  }
+
+  /** Makes every running command fail at once. Later commands run normally. */
+  interrupt(): void {
+    this.#running.abort(new Error("interrupted"));
+    this.#running = new AbortController();
+  }
+
   /** Like try(), but throws on a non-zero exit. Returns trimmed stdout. */
-  async sh(script: string, timeoutMs?: number): Promise<string> {
-    const r = await this.try(`set -e\n${script}`, timeoutMs);
+  async sh(script: string, timeoutMs?: number, input?: string): Promise<string> {
+    const r = await this.try(`set -e\n${script}`, timeoutMs, input);
     if (r.exitCode !== 0) throw new GuestCommandError(script, r);
     return r.stdout.trim();
   }
@@ -86,7 +102,7 @@ export class Guest {
   async install(packages: string[], services: string[] = []): Promise<void> {
     await this.sh(`printf '#!/bin/sh\\nexit 101\\n' > /usr/sbin/policy-rc.d && chmod +x /usr/sbin/policy-rc.d
       trap 'rm -f /usr/sbin/policy-rc.d' EXIT
-      { apt-get update -qq --error-on=any && apt-get install -y -qq --no-install-recommends ${packages.join(" ")}; } >/var/log/m2uk-apt.log 2>&1 ||
+      { dpkg --configure -a && apt-get update -qq --error-on=any && apt-get install -y -qq --no-install-recommends ${packages.join(" ")}; } >/var/log/m2uk-apt.log 2>&1 ||
         { tail -20 /var/log/m2uk-apt.log >&2; exit 1; }
       for s in ${services.join(" ")}; do update-rc.d -f "$s" remove >/dev/null; done`, 1_800_000);
   }
@@ -120,20 +136,20 @@ export class Guest {
   }
 
   /** Closes the forwarded ports and their connections. */
-  #closePorts(): void {
+  closePorts(): void {
     for (const s of this.#servers.splice(0)) s.close();
     for (const s of this.#sockets) s.destroy();
   }
 
   /** Stops the guest at once, without a clean shutdown. Safe to call more than once. */
   async stop(): Promise<void> {
-    this.#closePorts();
+    this.closePorts();
     await this.vm.stop();
   }
 
   /** Flushes the disks and powers the guest off. Throws unless the guest powered off by itself. */
   async shutdown(timeoutMs = 60_000): Promise<void> {
-    this.#closePorts();
+    this.closePorts();
     await this.vm.sync();
     // The guest goes down under this exec, so its result never arrives.
     void this.vm.exec("poweroff", [], { user: "root" }).catch(() => {});

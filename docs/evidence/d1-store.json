@@ -1,0 +1,181 @@
+{
+  "id": "d1-store",
+  "title": "Magento Open Source 2.4.8-p5, every service in one guest: install, shop, admin, restart",
+  "status": "pass",
+  "ranAt": "2026-12-01T21:03:42.356Z",
+  "sdk": "0.3.0-261130-3ef745b",
+  "guest": {
+    "distro": "debian",
+    "memoryMiB": 3072,
+    "cpus": 4,
+    "diskGiB": 20
+  },
+  "memory64": false,
+  "host": {
+    "os": "linux 7.2.13-200.fc44.x86_64",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz",
+    "threads": 8,
+    "memoryMiB": 15607,
+    "node": "v24.23.0"
+  },
+  "hostPeakRssMiB": 3623,
+  "steps": [
+    {
+      "name": "install: packages",
+      "status": "pass",
+      "ms": 412082,
+      "detail": "guest memory: 71 MiB used, 2907 MiB available"
+    },
+    {
+      "name": "install: configure",
+      "status": "pass",
+      "ms": 174,
+      "detail": "guest memory: 71 MiB used, 2907 MiB available"
+    },
+    {
+      "name": "install: code",
+      "status": "pass",
+      "ms": 599401,
+      "detail": "guest memory: 497 MiB used, 2482 MiB available"
+    },
+    {
+      "name": "install: install",
+      "status": "pass",
+      "ms": 625690,
+      "detail": "guest memory: 612 MiB used, 2366 MiB available"
+    },
+    {
+      "name": "install: products",
+      "status": "pass",
+      "ms": 263176,
+      "detail": "guest memory: 632 MiB used, 2346 MiB available"
+    },
+    {
+      "name": "every service runs in one guest",
+      "status": "pass",
+      "ms": 150970,
+      "detail": "nginx version: nginx/1.26.3\nPHP 8.4.28\n11.8.9-MariaDB-0+deb13u1 from Debian\nredis_version:7.2.4\r\nvalkey_version:8.1.1\r\n    \"number\" : \"2.19.4\",\nMagento CLI 2.4.8-p5; guest memory: 653 MiB used, 2325 MiB available"
+    },
+    {
+      "name": "home page, first visit",
+      "status": "pass",
+      "ms": 114327,
+      "detail": "200"
+    },
+    {
+      "name": "home page, second visit",
+      "status": "pass",
+      "ms": 2061,
+      "detail": "200"
+    },
+    {
+      "name": "a stylesheet and a script load",
+      "status": "pass",
+      "ms": 5681,
+      "detail": "http://localhost:8089/static/version1796157725/frontend/Magento/luma/en_US/mage/calendar.css http://localhost:8089/static/version1796157725/frontend/Magento/luma/en_US/requirejs/require.js"
+    },
+    {
+      "name": "search finds the right product",
+      "status": "pass",
+      "ms": 35532,
+      "detail": "one result: Sandbox Duffle Bag"
+    },
+    {
+      "name": "add to cart through the product page",
+      "status": "pass",
+      "ms": 60095,
+      "detail": "one cart line with the right SKU and quantity 2"
+    },
+    {
+      "name": "guest checkout over the REST API, paid by check",
+      "status": "pass",
+      "ms": 54136,
+      "detail": "order 1"
+    },
+    {
+      "name": "the order is in the database with the right total",
+      "status": "pass",
+      "ms": 1229,
+      "detail": "pending\t39.0000"
+    },
+    {
+      "name": "admin login needs the password and a one-time code",
+      "status": "pass",
+      "ms": 69535,
+      "detail": "Dashboard / Magento Admin. The password alone led back to the second factor"
+    },
+    {
+      "name": "a wrong password is refused",
+      "status": "pass",
+      "ms": 7188,
+      "detail": "The account sign-in was incorrect or your account is disabled temporarily. Please wait and try again later."
+    },
+    {
+      "name": "the right password with a wrong code is refused",
+      "status": "pass",
+      "ms": 40509,
+      "detail": "Invalid code"
+    },
+    {
+      "name": "cron runs jobs",
+      "status": "pass",
+      "ms": 150901,
+      "detail": "23 jobs finished"
+    },
+    {
+      "name": "cache, page cache and sessions are in Valkey",
+      "status": "pass",
+      "ms": 584,
+      "detail": "keys: 661, 12, 8"
+    },
+    {
+      "name": "no critical errors in the store's logs",
+      "status": "pass",
+      "ms": 236,
+      "detail": "0 critical, 0 error reports"
+    },
+    {
+      "name": "stop every service and power off",
+      "status": "pass",
+      "ms": 58705,
+      "detail": "clean"
+    },
+    {
+      "name": "cold start after the restart",
+      "status": "pass",
+      "ms": 147622,
+      "detail": "guest memory: 574 MiB used, 2405 MiB available"
+    },
+    {
+      "name": "the store, search, order and admin login survived",
+      "status": "pass",
+      "ms": 68568,
+      "detail": "all four"
+    },
+    {
+      "name": "final clean shutdown",
+      "status": "pass",
+      "ms": 7055,
+      "detail": "clean, http://localhost:8089/ stopped"
+    },
+    {
+      "name": "checkout in a browser",
+      "status": "skipped",
+      "ms": 0,
+      "detail": "checkout was tested through the REST API, not by clicking through its pages"
+    },
+    {
+      "name": "full sample data",
+      "status": "skipped",
+      "ms": 0,
+      "detail": "three small test products are used instead"
+    },
+    {
+      "name": "production mode",
+      "status": "skipped",
+      "ms": 0,
+      "detail": "the store runs in its default mode"
+    }
+  ]
+}

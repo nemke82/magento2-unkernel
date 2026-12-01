@@ -1,0 +1,97 @@
+diff --git a/web/src/apps/index.ts b/web/src/apps/index.ts
+index a21fddd..0f6fdbb 100644
+--- a/web/src/apps/index.ts
++++ b/web/src/apps/index.ts
+@@ -16,10 +16,11 @@ import linux from "./linux/index.ts";
+ import media from "./media/index.ts";
+ import runtimes from "./runtimes/index.ts";
+ import servers from "./servers/index.ts";
++import store from "./store/index.ts";
+ import system from "./system/index.ts";
+ import tools from "./tools/index.ts";
+ import type { App, Group } from "./types.ts";
+ 
+-export const GROUPS: Group[] = [system, agents, tools, runtimes, servers, linux, browsers, desktop, games, media, gl];
++export const GROUPS: Group[] = [system, store, agents, tools, runtimes, servers, linux, browsers, desktop, games, media, gl];
+ /** Every app, hidden ones too, in the groups' order. */
+ export const APPS: App[] = GROUPS.flatMap((g) => g.apps);
+diff --git a/web/src/boot.ts b/web/src/boot.ts
+index 05a9eb8..0ef6d48 100644
+--- a/web/src/boot.ts
++++ b/web/src/boot.ts
+@@ -136,7 +136,15 @@ function autoRebootAllowed(): boolean {
+ 	return true;
+ }
+ 
++/** magento2-unkernel: where the page asks for the store's disk. */
++const M2UK_STORE = import.meta.env.VITE_M2UK_STORE as string | undefined;
++
+ export function start(): void {
++	// magento2-unkernel: no guest preview. It would show guest pages at this page's own address, where they
++	// could read the store's disk. An old service worker could still answer for it, so all of them go.
++	if (M2UK_STORE && "serviceWorker" in navigator) {
++		navigator.serviceWorker.getRegistrations().then((all) => Promise.all(all.map((r) => r.unregister()))).catch(() => {});
++	}
+ 	const ui = KW.ui!;
+ 	const cfg = KW.config;
+ 	KW.started = true;
+@@ -289,7 +297,7 @@ export function start(): void {
+ 			(st.persisted ? "not evicted under storage pressure" : st.persisted === false ? "the browser may evict the saved disks under storage pressure (it did not grant navigator.storage.persist())" : "") + kept);
+ 	}
+ 	/** Worker mode: the worker's latest snapshot of the data disk (spec 0), if it was built. */
+-	const workerData = (): DiskState | undefined => (vm instanceof WorkerKernel ? vm.disks.find((d) => d.index === 0 && d.kind === "data") : undefined);
++	const workerData = (): DiskState | undefined => (vm instanceof WorkerKernel ? vm.disks.find((d) => d.index === 0 && (d.kind === "data" || d.kind === "http")) : undefined);
+ 	/** Where a disk is kept, as the status line says it: "IndexedDB kwdisk:kwdata-v1" or "OPFS kwdisk/kwdata-v1". */
+ 	const whereKept = (backend: string | undefined, store: string | undefined) => (backend === "opfs" ? `OPFS ${store?.replace(":", "/") ?? ""}` : `IndexedDB ${store ?? ""}`);
+ 	/**
+@@ -493,6 +501,17 @@ export function start(): void {
+ 		else if (otherTab) data = { disk: null, lock: diskLock, backend, reason: OTHER_TAB };
+ 		else {
+ 			const lock = diskLock ?? await acquireDiskLock();
++			// magento2-unkernel: the store's disk, read by URL. Its changes are kept in IndexedDB.
++			if (M2UK_STORE) {
++				const r = await fetch(M2UK_STORE, { cache: "no-store" });
++				if (!r.ok) throw new Error(`the store's disk is not available (${r.status}): open the desktop with the link that npm run desktop printed`);
++				// { linux: true }: the desktop without a store, on its own data disk as usual.
++				const store = await r.json() as { linux: true } | { linux?: undefined; url: string; persist: string };
++				if (!store.linux) {
++					data = { disk: null, lock, backend: "idb", from: "the store's disk", spec: true };
++					return [{ kind: "http", url: store.url, persist: store.persist }];
++				}
++			}
+ 			let why: string | null = null;
+ 			if (backend === "opfs" && !(await opfsAvailable())) why = "the browser refused OPFS (navigator.storage.getDirectory(), e.g. in a private window)";
+ 			else if (backend === "opfs") why = await migrationCheck();
+@@ -548,6 +567,7 @@ export function start(): void {
+ 	addEventListener("pagehide", () => { void KW.sync!(); });
+ 	/** Download the data disk as a .kwsparse.gz file (synced first). */
+ 	KW.exportData = async () => {
++		if (M2UK_STORE) throw new Error("the disk cannot be exported in magento2-unkernel");
+ 		const d = data?.disk;
+ 		const w = d ? undefined : workerData();
+ 		if (w && vm instanceof WorkerKernel) {
+@@ -565,6 +585,7 @@ export function start(): void {
+ 		return r;
+ 	};
+ 	async function takeOverData() {
++		if (M2UK_STORE) throw new Error("the disk cannot be imported or reset in magento2-unkernel. Delete this site's data in the browser to start over");
+ 		if (data?.lock && !data.lock.held) throw new Error("the data disk is open in another tab; close it first");
+ 		if (!data?.lock && !(await acquireDiskLock()).held) throw new Error("the data disk is open in another tab; close it first");
+ 		if (cfg.worker) {
+@@ -1860,6 +1881,7 @@ export function start(): void {
+ 				throw tag(e, "distro", "kernel");
+ 			}
+ 		}
++		if (!cfg.worker && M2UK_STORE) throw new Error("the store needs the kernel in a worker. Use a current Chrome or Edge, without ?worker=0");
+ 		if (!cfg.worker) dataDisks = await openData(module, await dataSize());
+ 
+ 		await termReady.catch((e: unknown) => { throw tag(e, "terminal", ""); }); // the console needs it (and its size)
+@@ -2069,7 +2091,7 @@ export function start(): void {
+ 			ui$().subscribe(row);
+ 		}
+ 		// The guest preview (preview.ts) relays /vm/<id>/<port>/ to vm.fetch().
+-		attachPreview(vm);
++		if (!M2UK_STORE) attachPreview(vm);
+ 		// Serial devices (serial.ts): the Web Serial ports allowed before, and Connect in Settings.
+ 		attachSerial(vm, (l) => ui.hostLog(l));
+ 		// Bluetooth (bluetooth.ts): the chosen adapter as the guest's hci0, and Add device in Settings.

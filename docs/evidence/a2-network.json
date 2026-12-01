@@ -2,7 +2,7 @@
   "id": "a2-network",
   "title": "DNS, HTTPS and apt from the guest",
   "status": "pass",
-  "ranAt": "2026-12-01T13:06:34.521Z",
+  "ranAt": "2026-12-01T21:37:01.126Z",
   "sdk": "0.3.0-261130-3ef745b",
   "guest": {
     "distro": "debian",
@@ -18,24 +18,24 @@
     "memoryMiB": 15607,
     "node": "v24.23.0"
   },
-  "hostPeakRssMiB": 470,
+  "hostPeakRssMiB": 460,
   "steps": [
     {
       "name": "dns",
       "status": "pass",
-      "ms": 579,
-      "detail": "199.232.170.132 deb.debian.org"
+      "ms": 565,
+      "detail": "146.75.2.132    deb.debian.org"
     },
     {
       "name": "https",
       "status": "pass",
-      "ms": 1173,
+      "ms": 1079,
       "detail": "200"
     },
     {
       "name": "apt-get update",
       "status": "pass",
-      "ms": 29159,
+      "ms": 34201,
       "detail": "nginx 1.26.3-3+deb13u11, php8.4-fpm 8.4.28-1~deb13u1, mariadb-server 1:11.8.9+ds-0+deb13u1, valkey-server 8.1.1+dfsg1-3+deb13u3"
     }
   ]

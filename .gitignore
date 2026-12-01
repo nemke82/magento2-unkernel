@@ -1,5 +1,8 @@
 node_modules/
 *.img
+*.img.part
+credentials.json
+current.json
 *.kwsnap
 *.log
 .env

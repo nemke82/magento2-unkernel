@@ -9,77 +9,200 @@
 </p>
 
 <p align="center">
-  <a href="#try-it-in-your-browser">Try it</a> ·
+  <a href="#quick-start">Quick start</a> ·
   <a href="#what-works-today">What works</a> ·
   <a href="docs/compatibility.md">Test results</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
-  <a href="docs/browser-mode.md">Browser mode</a>
+  <a href="docs/desktop.md">Desktop</a>
 </p>
 
-The goal is a whole store in one portable sandbox: web server, PHP, database, cache and search, with no
-virtual machine and no Docker on your computer. It is built on [Unkernel](https://github.com/pithings/unkernel),
-a real Linux kernel compiled to WebAssembly that runs unmodified arm64 programs.
+Magento Open Source 2.4.8-p5 with nginx, PHP-FPM, MariaDB, Valkey and OpenSearch, all in one sandbox. No
+virtual machine and no Docker on your computer. Run it two ways:
+
+- **Desktop:** everything runs **inside one browser tab**, with a Linux desktop. Chromium in that desktop
+  opens the store.
+- **Local store:** Node.js runs the sandbox, and any browser on your computer opens the store.
+
+It is built on [Unkernel](https://github.com/pithings/unkernel), a real Linux kernel compiled to WebAssembly
+that runs unmodified arm64 programs.
+
+<p align="center"><img alt="A product page of the sandbox store in Chromium, after adding the product to the cart, which shows 1" src="assets/desktop-cart.png" width="820"><br><sub>Chromium, the store and its services, all running inside one browser tab</sub></p>
 
 > [!IMPORTANT]
-> **It does not install a store yet.** The parts below work when tested separately. Running them together and
-> installing a store is the [next milestone](ROADMAP.md). Do not use this for production or with customer
-> data. See [Security](SECURITY.md).
-
-<p align="center"><img alt="A browser tab talks to a Node.js host, which runs a Debian guest with the services and keeps its data in a disk image" src="assets/architecture.svg" width="860"></p>
+> **This is experimental, and slower than a normal server.** Starting the store takes 2.5 to 3.5 minutes on
+> our test laptop, and the first visit to a page can take minutes. Use it for test data only, never for production or customer data. See
+> [Security](SECURITY.md).
 
 ## What works today
 
-Services were tested in separate guests (nginx and PHP-FPM together). The tests run real queries, and the storage tests read their
-data back after a restart.
-
 | Part | Tested | Result |
 | --- | --- | --- |
-| Debian 13 guest | Start, run programs, clean power-off | ✅ |
-| Network | DNS, HTTPS, apt | ✅ |
-| nginx and PHP-FPM 8.4 | PHP extensions, Composer starts, requests from the host | ✅ |
-| Persistent disk | Data survives a restart | ✅ |
-| Host directories | Read-write and read-only | ✅ |
-| MariaDB | InnoDB, rollback, TCP login, restart | ✅ |
-| Valkey | Commands, Lua, expiry, restart | ✅ |
-| OpenSearch 2.19 | Indexing, search, restart | ✅ but **about 11 minutes to start** |
+| **Installing a store** | Magento Open Source 2.4.8-p5 on a new disk, about 32 minutes | ✅ |
+| **Every service in one guest** | 3 GiB guest, 4 CPUs, about 650 MiB used | ✅ |
+| **Storefront** | Pages, styles and scripts, search, cart | ✅ |
+| **Checkout** | Guest order paid by check, over the REST API | ✅ not by clicking through its pages |
+| **Admin** | Password and two-factor code. A wrong password or code is refused | ✅ |
+| **Cron, cache and sessions** | Jobs finish, and Valkey holds the data | ✅ |
+| **Restart** | Products, search, the order and admin login are still there | ✅ |
+| **Linux desktop in a browser tab** | Starts in about 3 seconds, with its own empty disk | ✅ by hand, in headless Chrome, including installing a package with apt |
+| **Store desktop in a browser tab** | Start and stop the store. In Chromium: home page, search, product page, add to cart. Changes are kept after the browser closes | ✅ by hand, in headless Chrome. The admin was not tried |
+| Network, disk, host directories | DNS, HTTPS, restarts, read-only and read-write mounts | ✅ |
 | Docker Engine | Ports, DNS, no HTTP between separate networks, volumes, restart | ✅ memory limits not tested |
-| Docker Compose | | Not tested |
-| All services in one guest | | Not tested |
-| Installing a store | | Not tested |
+| Docker Compose, full sample data, production mode | | Not tested |
 
 The results come from one laptop (Intel i7-4810MQ, 16 GB, with little memory free). Times on other
-computers will differ. [Every check, with its time and output](docs/compatibility.md).
+computers will differ. [Every automated check, with its time and output](docs/compatibility.md). The desktop
+is not in there, because it was tested by hand: see [what was checked](docs/desktop.md#what-was-tested).
 
-## Try it in your browser
+## Quick start
 
-You need [Node.js 24 or newer](https://nodejs.org), about 2 GiB of free memory and an internet connection.
-It has been tested on Linux x86-64 only.
+You need **Linux**, [Node.js 24 or newer](https://nodejs.org), Git, **Chrome or Edge**,
+and an internet connection for the setup. Allow about 10 GiB of free disk space for the store. It has been tested
+on Linux x86-64 with Node.js 24 and Chrome 156 only. No domain, certificate or hosting is needed: everything
+listens on your own computer only. Start with:
 
 ```sh
 git clone https://github.com/nemke82/magento2-unkernel.git
 cd magento2-unkernel
 npm ci
-npm run demo
 ```
 
-The first run downloads a Debian image of about 60 MB, and every run installs nginx and PHP-FPM in the
-guest, which takes a few minutes. When it prints `ready`, open **<http://localhost:8088>** in a new tab.
+| | What you get | First time | Free memory |
+| --- | --- | --- | --- |
+| [**1. Linux desktop**](#1-linux-desktop-in-a-browser-tab) | Linux in a browser tab, as on unkernel.dev | about a minute | about 3 GiB |
+| [**2. Store desktop**](#2-the-store-on-the-desktop) | The desktop with the store and Chromium inside, in one tab | about 50 minutes | 5 GiB |
+| [**3. Local store**](#3-the-store-in-your-own-browser) | The store in your normal browser. The fastest to use | about 35 minutes | 5 GiB |
 
-The page is made by PHP inside the guest. Reload it and the visit counter goes up, which shows that cookies
-work. It is a check of the web stack, **not a store**. Ctrl-C stops it and discards all changes in the guest.
-Only the downloaded image stays, in `~/.cache/unkernel`, and the cookie in your browser. If the port is
-taken, use `PORT=9000 npm run demo`.
+The times are from our test laptop. Building and downloading also depend on your connection.
 
-You do not need a domain or a certificate. The port is open on your own computer only. The kernel runs in
-Node here, not in the tab. [Browser mode](docs/browser-mode.md) explains what it would take to run
-everything in the tab.
+### 1. Linux desktop in a browser tab
+
+This is the quickest way to see it work. It needs no store:
+
+```sh
+npm run desktop:build     # once
+npm run desktop:linux
+```
+
+Open the link it prints in Chrome or Edge. Linux starts in about 3 seconds. Try these in its terminal:
+
+```sh
+uname -a        # Linux, on a WebAssembly kernel
+nproc           # 4 CPUs
+sudo apt-get update && sudo apt-get install -y cowsay
+/usr/games/cowsay "Hello from a browser tab"
+```
+
+The app launcher in the dock, or **Ctrl-Shift-O**, opens Unkernel's apps. The **Magento** folder there only
+works in the [store desktop](#2-the-store-on-the-desktop). What you change is kept in that browser.
+
+**Close the tab and press Ctrl-C in your own terminal before you open the store desktop.** Both use port
+8090.
+
+This desktop has its own address (`localhost:8090`) and an empty disk. It cannot reach the store desktop's disk
+or saved changes. It has internet access
+through [Unkernel's public proxy](docs/desktop.md#security), which can read unencrypted traffic. Do not put
+passwords or private data in it.
+
+<p align="center"><img alt="The terminal in the desktop: Linux booted in 2.36 seconds on 4 CPUs, apt installed cowsay, and a cow says Hello from a browser tab" src="assets/desktop-linux.png" width="720"></p>
+
+### 2. The store on the desktop
+
+**Install the store**, if you have not yet. It takes about 32 minutes plus a first start:
+
+```sh
+npm run store
+```
+
+When it prints the store's address, press **Ctrl-C** and wait for `stopped`. Then prepare the desktop:
+
+```sh
+npm run desktop:build     # once, and after you update this project
+npm run desktop:prepare   # about 17 minutes: copies the store, adds Chromium and makes its pages ready
+npm run desktop
+```
+
+Open the link it prints in Chrome or Edge. **Keep that link private.** Then:
+
+1. Open the app launcher in the dock, and the **Magento** folder in it.
+2. Choose **Start store** and wait for `The store is ready`. This takes about 3 minutes.
+3. Choose **Storefront**. Chromium and the home page take up to about 2 minutes. Search for `duffle`, open
+   the product, and choose **Add to Cart**. The cart then shows **1**.
+4. When you are done, close Chromium and choose **Stop store**. Then you can close the tab.
+
+**Store admin** opens the admin in the same way. We have not tested it in the desktop yet. The user,
+password and two-factor secret are the same as [below](#admin-login). Make the one-time code just before you
+send it: the store accepts it for at most 59 seconds.
+
+<p align="center"><img alt="The Magento folder in the desktop's launcher: Start store, Storefront, Store admin and Stop store" src="assets/desktop-apps.png" width="420"></p>
+
+This desktop uses its own copy of the store, and keeps your changes in that browser. Its network is off.
+[How it works, and its limits](docs/desktop.md).
+
+### 3. The store in your own browser
+
+```sh
+npm run store
+```
+
+The first time, this installs the store in about 32 minutes. Later, it starts in about 2.5 minutes. When it
+prints the address, open **<http://localhost:8089>** in a new tab. **Ctrl-C saves everything and stops the
+store.**
+
+If the installation is interrupted, run it again. It skips the steps that are done, which was tested. It
+should repeat the step it was in, but stopping in the middle of a step was not tested.
+
+#### Admin login
+
+The admin is at <http://localhost:8089/admin/>. The user, password and two-factor secret are made for you.
+They are in `~/.local/share/magento2-unkernel/store/credentials.json`, which only your user can read. Add
+`totpSecret` to an authenticator app. **Never share that file or the disk images.**
+
+### If something goes wrong
+
+| Problem | What to do |
+| --- | --- |
+| `locked by process ...` | If that process is gone, for example after a crash, delete the file the message names |
+| `EADDRINUSE` | Another program uses port 8089 or 8090. Stop it. These ports are fixed |
+| The desktop says `Open the desktop with the link...` | Use the newest link. Each start makes a new one, and the old ones stop working |
+| `desktop.localhost` does not open | Use Chrome or Edge, which need no setup for this name |
+| Very slow, or the tab stops | Free up memory. Close other programs and tabs, and do not run the store at the same time |
+
+## How it works
+
+<p align="center"><img alt="A browser tab talks to a Node.js host, which runs a Debian guest with the services and keeps its data in a disk image" src="assets/architecture.svg" width="860"></p>
+
+The diagram shows the local store. In the desktop, the Debian guest runs inside the browser tab, and Node.js
+only serves the desktop and the disk. `npm run demo` is a smaller check of only nginx and PHP, at
+<http://localhost:8088>.
+
+## What makes it faster
+
+Measured on our test laptop. The whole-install, start and desktop rows compare single runs, so treat them as
+rough:
+
+| Step | Before | Now | How |
+| --- | --- | --- | --- |
+| Whole installation | 39 to 43 min | **32 min** | Everything below |
+| Choosing package versions | about 280 s | **about 10 s** | A [`composer.lock`](src/store/composer.lock) with every package's exact version |
+| Starting OpenSearch | 372 s | **147 s** | Java starts directly, with less compiling, only the modules the store uses, and an archive of loaded classes |
+| Its memory | 749 MiB | **349 MiB** | The same |
+| Starting the whole store | 364 s | **148 s** | OpenSearch starts first, in the background |
+| First page after PHP restarts | 21 s | **6 s** | PHP keeps its compiled code on disk |
+| Start store, in the desktop | 8 to 9 min | **3 min 18 s** | The same |
+| First home page, in the desktop | over 6 min | **under 2 min** | `desktop:prepare` makes the styles, scripts and main pages in advance |
+
+Most of the remaining time goes into running emulated arm64 programs. Faster disk writes for Debian's packages,
+and downloading OpenSearch at the same time, made no difference. OpenSearch's scripting module slows its
+start, but stays, because the store sorts search results with it. Two-factor login stays on.
 
 ## Run the tests yourself
 
 ```sh
 npm run probe          # list the probes
 npm run probe -- a1    # run one
-npm run probe -- all   # run them all: allow about an hour and 4 GiB of free memory
+npm run probe -- d1    # install and test a whole store on a new disk: about an hour
+npm run probe -- all   # run them all: allow about two hours and 5 GiB of free memory
 npm run compat         # rebuild docs/compatibility.md from the results
 ```
 
@@ -93,6 +216,9 @@ compatibility page is generated from those files.
   OpenSearch shows it most.
 - **There is no IPv6 in the guest.** nginx's default site listens on IPv6, so it fails to start. Remove that
   site, as the demo does.
+- **Debian's nginx hides the port from PHP**, as a security fix. The store needs it to recognise its admin
+  address, so the installer sets that one fixed address. It does not pass on what the client sends.
+- **Put disk images on a real disk.** On many systems `/tmp` is in memory and takes the RAM the guest needs.
 - **Debian packages start their services** when installed and at every boot. `Guest.install()` prevents the
   first for everything it installs, and the second for the services you name.
 
@@ -102,7 +228,10 @@ compatibility page is generated from those files.
 | --- | --- |
 | `src/runtime/guest.ts` | Starts and stops guests, runs commands, installs packages, forwards ports |
 | `src/compat/` | The probe runner |
-| `src/demo.ts` | The browser demo |
+| `src/store.ts`, `src/store/` | Installs, starts and stops the store |
+| `src/desktop/` | Builds, prepares and serves the desktop |
+| `desktop/` | The pinned Unkernel version, our small patch to it, and our apps |
+| `src/demo.ts` | The nginx and PHP demo |
 | `probes/` | One file per tested capability |
 | `docs/evidence/` | Test results, as JSON |
 | `docs/decisions/` | Why things are the way they are |
@@ -113,8 +242,8 @@ Results from other computers are very welcome, failures included. See [Contribut
 
 ## License and credits
 
-The code here is under the [MIT license](LICENSE). Unkernel's SDK is MIT and its kernel is GPL-2.0. Both
-come from npm, and this repository contains neither. See [third-party notices](THIRD-PARTY-NOTICES.md).
+The code here is under the [MIT license](LICENSE). Unkernel's SDK and desktop are MIT, and its kernel is
+GPL-2.0. They are downloaded when you run or build this. The repository holds only a small patch to the desktop. See [third-party notices](THIRD-PARTY-NOTICES.md).
 
 Thanks to [Unkernel](https://github.com/pithings/unkernel), which makes this possible, and to
 [Undocker](https://github.com/taeold/undocker) for exploring containers on it.

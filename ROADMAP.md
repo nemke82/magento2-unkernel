@@ -1,7 +1,7 @@
 # Roadmap
 
-A box is ticked only when a probe's evidence is in [docs/compatibility.md](docs/compatibility.md) or the
-feature is in the repository and working.
+A box is ticked only when a probe's evidence is in [docs/compatibility.md](docs/compatibility.md), or the
+feature is in the repository and working. The desktop was [tested by hand](docs/desktop.md#what-was-tested).
 
 ## P0: evidence and a first working store
 
@@ -9,21 +9,25 @@ feature is in the repository and working.
 - [x] Test the guest, network, disk, host directories, nginx and PHP-FPM
 - [x] Test MariaDB, Valkey and OpenSearch, each in a guest of its own
 - [x] Test Docker Engine: ports, DNS, no HTTP between separate networks, volumes and restarts
-- [ ] Make OpenSearch start faster (about 11 minutes now): more CPUs, snapshots, or an external server
+- [x] Make OpenSearch start faster: about 2.5 minutes now, from about 6
+- [ ] Make the installation faster, and start from a saved machine (snapshots)
 - [ ] Docker Compose, and Docker on the multi-CPU kernel with memory limits
 - [ ] RabbitMQ, Varnish, a mail catcher, cron and a supervisor
-- [ ] nginx, PHP, MariaDB, Valkey and OpenSearch together in one guest, with memory measured
-- [ ] **Milestone: install one pinned Magento Open Source 2.4.8 patch release.** Check the storefront, admin
-      login, search, cart, offline checkout, cron, and that it all survives a restart
+- [x] nginx, PHP, MariaDB, Valkey and OpenSearch together in one guest, with memory measured
+- [x] **Milestone: install Magento Open Source 2.4.8-p5.** The storefront, admin login with two-factor,
+      search, cart, API checkout and cron work. The store, search, order and admin login survive a restart
+- [ ] Click through checkout in a browser, install the full sample data, and use production mode
 - [ ] A small `m2uk` CLI: create, start, stop, status, shell
 - [ ] A status page that uses the same code as the CLI
 
 ## P1: public alpha
 
 - [ ] A configuration file with a schema, service profiles, and versions matched to each store release
-- [ ] Fresh, demo and empty installs that can resume after an interruption
+- [x] A fresh install in stages that skips the finished ones
+- [ ] Test stopping it in the middle of each stage
+- [ ] Demo and empty installs
 - [ ] A background process, so stores keep running after the CLI exits
-- [ ] Control center: create and import stores, control services, open a terminal
+- [ ] Control center: create and import stores, and show each service's state
 - [ ] Blocking outbound traffic. **This comes before any import of production data**
 - [ ] Safe local imports with data anonymized, then Git and SSH
 - [ ] Backup, restore, export and clone
@@ -37,8 +41,12 @@ feature is in the repository and working.
 
 ## P3: in the browser
 
-- [ ] Run the guest inside the page, with a persistent disk
-- [ ] Pass cookies through, so cart, login and admin work
+- [x] Run the store inside the page, on a Linux desktop, and keep its changes
+- [x] Open the store in Chromium inside the desktop, with a working cart
+- [ ] Test the admin, checkout and other browsers in the desktop, and automate these checks
+- [x] Make the first pages load faster, with styles, scripts and pages made in advance
+- [x] A Linux desktop without a store, for a quick start
+- [ ] Optional access from your own devices with Tailscale
 - [ ] A demo with the store already installed, where redistribution is allowed
 
-The open problems for P3 are in [docs/browser-mode.md](docs/browser-mode.md).
+How the desktop works and its limits: [docs/desktop.md](docs/desktop.md).

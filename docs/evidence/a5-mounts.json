@@ -2,7 +2,7 @@
   "id": "a5-mounts",
   "title": "Host directories mounted in the guest, read-write and read-only",
   "status": "pass",
-  "ranAt": "2026-12-01T13:22:03.721Z",
+  "ranAt": "2026-12-01T21:37:07.809Z",
   "sdk": "0.3.0-261130-3ef745b",
   "guest": {
     "distro": "debian",
@@ -18,18 +18,18 @@
     "memoryMiB": 15607,
     "node": "v24.23.0"
   },
-  "hostPeakRssMiB": 266,
+  "hostPeakRssMiB": 274,
   "steps": [
     {
       "name": "read-write mount, both directions",
       "status": "pass",
-      "ms": 656,
+      "ms": 710,
       "detail": "ok"
     },
     {
       "name": "read-only mount refuses writes",
       "status": "pass",
-      "ms": 29,
+      "ms": 31,
       "detail": "sh: 1: cannot create /mnt/ro/nope: Read-only file system"
     }
   ]

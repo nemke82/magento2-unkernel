@@ -7,15 +7,16 @@ combination worked there. It is not a support promise. Anything without a row is
 
 | Probe | Result | Checks | Guest | Peak host RSS | Date |
 | --- | --- | --- | --- | --- | --- |
-| [a1-boot](#a1-boot): Boot Debian, run a program, power off cleanly | ✅ pass | 5 pass | debian, 512 MiB, 1 CPU | 253 MiB | 2026-12-01 |
-| [a2-network](#a2-network): DNS, HTTPS and apt from the guest | ✅ pass | 3 pass | debian, 512 MiB, 1 CPU | 470 MiB | 2026-12-01 |
-| [a3-web](#a3-web): nginx and PHP-FPM in the guest, reached from the host | ✅ pass | 6 pass | debian, 1024 MiB, 1 CPU | 770 MiB | 2026-12-01 |
-| [a4-persistence](#a4-persistence): A file written to the root file system survives a reboot | ✅ pass | 3 pass | debian, 512 MiB, 1 CPU | 359 MiB | 2026-12-01 |
-| [a5-mounts](#a5-mounts): Host directories mounted in the guest, read-write and read-only | ✅ pass | 2 pass | debian, 512 MiB, 1 CPU | 266 MiB | 2026-12-01 |
-| [b1-docker](#b1-docker): Docker Engine in the guest: run, publish, network, volume, reboot | ✅ pass | 9 pass, 2 skipped | debian, 1536 MiB, 1 CPU | 902 MiB | 2026-12-01 |
-| [c1-mariadb](#c1-mariadb): MariaDB (guest package): queries, transactions, reboot | ✅ pass | 5 pass | debian, 1024 MiB, 1 CPU | 1005 MiB | 2026-12-01 |
-| [c2-valkey](#c2-valkey): Valkey (guest package): commands, expiry, append-only file, reboot | ✅ pass | 4 pass | debian, 512 MiB, 1 CPU | 599 MiB | 2026-12-01 |
-| [c3-opensearch](#c3-opensearch): OpenSearch (arm64 tarball, bundled JDK): index, search, reboot | ✅ pass | 6 pass | debian, 2048 MiB, 1 CPU | 1615 MiB | 2026-12-01 |
+| [a1-boot](#a1-boot): Boot Debian, run a program, power off cleanly | ✅ pass | 5 pass | debian, 512 MiB, 1 CPU | 248 MiB | 2026-12-01 |
+| [a2-network](#a2-network): DNS, HTTPS and apt from the guest | ✅ pass | 3 pass | debian, 512 MiB, 1 CPU | 460 MiB | 2026-12-01 |
+| [a3-web](#a3-web): nginx and PHP-FPM in the guest, reached from the host | ✅ pass | 6 pass | debian, 1024 MiB, 1 CPU | 741 MiB | 2026-12-01 |
+| [a4-persistence](#a4-persistence): A file written to the root file system survives a reboot | ✅ pass | 3 pass | debian, 512 MiB, 1 CPU | 362 MiB | 2026-12-01 |
+| [a5-mounts](#a5-mounts): Host directories mounted in the guest, read-write and read-only | ✅ pass | 2 pass | debian, 512 MiB, 1 CPU | 274 MiB | 2026-12-01 |
+| [b1-docker](#b1-docker): Docker Engine in the guest: run, publish, network, volume, reboot | ✅ pass | 9 pass, 2 skipped | debian, 1536 MiB, 1 CPU | 893 MiB | 2026-12-01 |
+| [c1-mariadb](#c1-mariadb): MariaDB (guest package): queries, transactions, reboot | ✅ pass | 5 pass | debian, 1024 MiB, 1 CPU | 996 MiB | 2026-12-01 |
+| [c2-valkey](#c2-valkey): Valkey (guest package): commands, expiry, append-only file, reboot | ✅ pass | 4 pass | debian, 512 MiB, 1 CPU | 577 MiB | 2026-12-01 |
+| [c3-opensearch](#c3-opensearch): OpenSearch (arm64 tarball, bundled JDK): index, search, reboot | ✅ pass | 6 pass | debian, 2048 MiB, 1 CPU | 1597 MiB | 2026-12-01 |
+| [d1-store](#d1-store): Magento Open Source 2.4.8-p5, every service in one guest: install, shop, admin, restart | ✅ pass | 23 pass, 3 skipped | debian, 3072 MiB, 4 CPU | 3623 MiB | 2026-12-01 |
 
 ## a1-boot
 
@@ -25,11 +26,11 @@ Host: Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz, 8 threads, 15607 MiB, linux 7.2
 
 | Check | Result | Time | Evidence |
 | --- | --- | --- | --- |
-| boot | pass | 855 ms | kernel started |
-| exec | pass | 472 ms | Debian GNU/Linux 13 (trixie) Linux 7.3.4+ aarch64 1 MemTotal: 505208 kB |
-| exit codes reach the host | pass | 9 ms | exit 7, stdout and stderr separate |
-| guest clock matches the host (±5 s) | pass | 39 ms | skew 0.9 s |
-| clean power-off | pass | 268 ms | guest powered off by itself |
+| boot | pass | 1.0 s | kernel started |
+| exec | pass | 554 ms | Debian GNU/Linux 13 (trixie) Linux 7.3.4+ aarch64 1 MemTotal: 505208 kB |
+| exit codes reach the host | pass | 6 ms | exit 7, stdout and stderr separate |
+| guest clock matches the host (±5 s) | pass | 12 ms | skew 0.2 s |
+| clean power-off | pass | 247 ms | guest powered off by itself |
 
 ## a2-network
 
@@ -39,9 +40,9 @@ Host: Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz, 8 threads, 15607 MiB, linux 7.2
 
 | Check | Result | Time | Evidence |
 | --- | --- | --- | --- |
-| dns | pass | 579 ms | 199.232.170.132 deb.debian.org |
-| https | pass | 1.2 s | 200 |
-| apt-get update | pass | 29.2 s | nginx 1.26.3-3+deb13u11, php8.4-fpm 8.4.28-1~deb13u1, mariadb-server 1:11.8.9+ds-0+deb13u1, valkey-server 8.1.1+dfsg1-3+deb13u3 |
+| dns | pass | 565 ms | 146.75.2.132 deb.debian.org |
+| https | pass | 1.1 s | 200 |
+| apt-get update | pass | 34.2 s | nginx 1.26.3-3+deb13u11, php8.4-fpm 8.4.28-1~deb13u1, mariadb-server 1:11.8.9+ds-0+deb13u1, valkey-server 8.1.1+dfsg1-3+deb13u3 |
 
 ## a3-web
 
@@ -51,12 +52,12 @@ Host: Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz, 8 threads, 15607 MiB, linux 7.2
 
 | Check | Result | Time | Evidence |
 | --- | --- | --- | --- |
-| install nginx and PHP 8.4 | pass | 286.5 s | nginx version: nginx/1.26.3 PHP 8.4.28 (cli) (built: Nov 18 2026 10:55:31) (NTS) Composer version 2.8.8 2025-04-04 16:56:46 |
-| required PHP extensions | pass | 844 ms | 26 present |
+| install nginx and PHP 8.4 | pass | 304.6 s | nginx version: nginx/1.26.3 PHP 8.4.28 (cli) (built: Nov 18 2026 10:55:31) (NTS) Composer version 2.8.8 2025-04-04 16:56:46 |
+| required PHP extensions | pass | 751 ms | 26 present |
 | start both services | pass | 1.2 s | nginx: the configuration file /etc/nginx/nginx.conf syntax is ok nginx: configuration file /etc/nginx/nginx.conf test is successful |
-| static file from the host | pass | 16 ms | 200 |
-| PHP-FPM response from the host | pass | 13 ms | fpm-fcgi 8.4.28 hello |
-| 20 parallel requests | pass | 55 ms | all correct |
+| static file from the host | pass | 22 ms | 200 |
+| PHP-FPM response from the host | pass | 10 ms | fpm-fcgi 8.4.28 hello |
+| 20 parallel requests | pass | 71 ms | all correct |
 
 ## a4-persistence
 
@@ -66,9 +67,9 @@ Host: Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz, 8 threads, 15607 MiB, linux 7.2
 
 | Check | Result | Time | Evidence |
 | --- | --- | --- | --- |
-| disk grows to the requested size | pass | 530 ms | 7.8 GiB usable |
-| write 64 MiB, power off | pass | 1.5 s | cfa01b86d46e438fdb07f3d65f4422c0f34db5b25971b28d098a1585a969fdd4 - |
-| same checksum after a cold boot | pass | 1.7 s | cfa01b86d46e438fdb07f3d65f4422c0f34db5b25971b28d098a1585a969fdd4 - |
+| disk grows to the requested size | pass | 645 ms | 7.8 GiB usable |
+| write 64 MiB, power off | pass | 1.7 s | bde3899b2e0095055dd37cd70db4251b4a5478cc8116fdf56573486a40fa2285 - |
+| same checksum after a cold boot | pass | 1.6 s | bde3899b2e0095055dd37cd70db4251b4a5478cc8116fdf56573486a40fa2285 - |
 
 ## a5-mounts
 
@@ -78,8 +79,8 @@ Host: Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz, 8 threads, 15607 MiB, linux 7.2
 
 | Check | Result | Time | Evidence |
 | --- | --- | --- | --- |
-| read-write mount, both directions | pass | 656 ms | ok |
-| read-only mount refuses writes | pass | 29 ms | sh: 1: cannot create /mnt/ro/nope: Read-only file system |
+| read-write mount, both directions | pass | 710 ms | ok |
+| read-only mount refuses writes | pass | 31 ms | sh: 1: cannot create /mnt/ro/nope: Read-only file system |
 
 ## b1-docker
 
@@ -89,15 +90,15 @@ Host: Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz, 8 threads, 15607 MiB, linux 7.2
 
 | Check | Result | Time | Evidence |
 | --- | --- | --- | --- |
-| install and start dockerd | pass | 87.9 s | server 26.1.5+dfsg1 arm64 |
-| docker info | pass | 561 ms | driver=overlay2 runtime=kw-crun cgroup=2 memlimit=false 7.3.4+ |
+| install and start dockerd | pass | 87.3 s | server 26.1.5+dfsg1 arm64 |
+| docker info | pass | 520 ms | driver=overlay2 runtime=kw-crun cgroup=2 memlimit=false 7.3.4+ |
 | pull and run a pinned arm64 image | pass | 8.9 s | aarch64 |
-| container exit code | pass | 2.9 s | 42 |
-| published port reachable from the host | pass | 4.3 s | 200 persisted |
+| container exit code | pass | 3.2 s | 42 |
+| published port reachable from the host | pass | 3.9 s | 200 persisted |
 | container DNS on a user-defined network | pass | 3.3 s | persisted |
-| another network cannot reach the container over HTTP | pass | 13.2 s | exit 1: wget: download timed out |
-| logs, stop and start | pass | 8.8 s | web Up 2 seconds |
-| volume survives a guest reboot | pass | 17.0 s | persisted |
+| another network cannot reach the container over HTTP | pass | 12.1 s | exit 1: wget: download timed out |
+| logs, stop and start | pass | 8.0 s | web Up 2 seconds |
+| volume survives a guest reboot | pass | 17.2 s | persisted |
 | memory limits | skipped |  | upstream documents them as unavailable on the single-CPU kernel |
 | Docker Compose | skipped |  | not in upstream's Debian image and not tested yet |
 
@@ -109,11 +110,11 @@ Host: Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz, 8 threads, 15607 MiB, linux 7.2
 
 | Check | Result | Time | Evidence |
 | --- | --- | --- | --- |
-| install | pass | 109.2 s | mariadbd Ver 11.8.9-MariaDB-0+deb13u1 from Debian for debian-linux-gnu on aarch64 (-- Please help get to 10k stars at https://github.com/MariaDB/Server) |
-| start | pass | 10.1 s | mysqld is alive |
-| InnoDB insert, index lookup and rollback | pass | 7.2 s | 10000 4242 |
+| install | pass | 122.3 s | mariadbd Ver 11.8.9-MariaDB-0+deb13u1 from Debian for debian-linux-gnu on aarch64 (-- Please help get to 10k stars at https://github.com/MariaDB/Server) |
+| start | pass | 22.9 s | mysqld is alive |
+| InnoDB insert, index lookup and rollback | pass | 7.3 s | 10000 4242 |
 | PHP-style TCP login on 127.0.0.1 | pass | 2.1 s | 11.8.9-MariaDB-0+deb13u1 from Debian |
-| rows survive a guest reboot | pass | 25.7 s | 10000 probe.t check status OK |
+| rows survive a guest reboot | pass | 15.5 s | 10000 probe.t check status OK |
 
 ## c2-valkey
 
@@ -123,10 +124,10 @@ Host: Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz, 8 threads, 15607 MiB, linux 7.2
 
 | Check | Result | Time | Evidence |
 | --- | --- | --- | --- |
-| install | pass | 50.2 s | Valkey server v=8.1.1 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=384b3c0d511f998a |
-| start | pass | 355 ms |  |
-| SET, GET, Lua and expiry | pass | 6.5 s | v 42 OK 1 0 |
-| key survives a guest reboot | pass | 2.7 s | v |
+| install | pass | 56.4 s | Valkey server v=8.1.1 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=384b3c0d511f998a |
+| start | pass | 399 ms |  |
+| SET, GET, Lua and expiry | pass | 6.4 s | v 42 OK 1 0 |
+| key survives a guest reboot | pass | 2.4 s | v |
 
 ## c3-opensearch
 
@@ -136,9 +137,44 @@ Host: Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz, 8 threads, 15607 MiB, linux 7.2
 
 | Check | Result | Time | Evidence |
 | --- | --- | --- | --- |
-| download, verify, unpack | pass | 68.5 s | 436M /opt/opensearch |
-| java -version | pass | 1.1 s | openjdk version "21.0.8" 2025-07-15 LTS OpenJDK Runtime Environment Temurin-21.0.8+9 (build 21.0.8+9-LTS) OpenJDK 64-Bit Server VM Temurin-21.0.8+9 (build 21... |
-| start, cluster health yellow or better | pass | 667.4 s | {"cluster_name":"opensearch","status":"green","timed_out":false,"number_of_nodes":1,"number_of_data_nodes":1,"discovered_master":true,"discovered_cluster_man... |
-| index a document, refresh, search for it | pass | 43.1 s | {"hits":{"total":{"value":1},"hits":[{"_source":{"name":"Joust Duffle Bag"}}]}} |
-| memory in use | pass | 37 ms | Mem: 2006 740 763 2 529 1265 |
-| document survives a guest reboot | pass | 732.6 s | {"hits":{"total":{"value":1}}} |
+| download, verify, unpack | pass | 56.0 s | 436M /opt/opensearch |
+| java -version | pass | 748 ms | openjdk version "21.0.8" 2025-07-15 LTS OpenJDK Runtime Environment Temurin-21.0.8+9 (build 21.0.8+9-LTS) OpenJDK 64-Bit Server VM Temurin-21.0.8+9 (build 21... |
+| start, cluster health yellow or better | pass | 649.6 s | {"cluster_name":"opensearch","status":"green","timed_out":false,"number_of_nodes":1,"number_of_data_nodes":1,"discovered_master":true,"discovered_cluster_man... |
+| index a document, refresh, search for it | pass | 46.7 s | {"hits":{"total":{"value":1},"hits":[{"_source":{"name":"Joust Duffle Bag"}}]}} |
+| memory in use | pass | 34 ms | Mem: 2006 735 768 2 529 1270 |
+| document survives a guest reboot | pass | 705.4 s | {"hits":{"total":{"value":1}}} |
+
+## d1-store
+
+Magento Open Source 2.4.8-p5, every service in one guest: install, shop, admin, restart. SDK `0.3.0-261130-3ef745b`, 32-bit kernel memory.
+
+Host: Intel(R) Core(TM) i7-4810MQ CPU @ 2.80GHz, 8 threads, 15607 MiB, linux 7.2.13-200.fc44.x86_64 x64, Node v24.23.0.
+
+| Check | Result | Time | Evidence |
+| --- | --- | --- | --- |
+| install: packages | pass | 412.1 s | guest memory: 71 MiB used, 2907 MiB available |
+| install: configure | pass | 174 ms | guest memory: 71 MiB used, 2907 MiB available |
+| install: code | pass | 599.4 s | guest memory: 497 MiB used, 2482 MiB available |
+| install: install | pass | 625.7 s | guest memory: 612 MiB used, 2366 MiB available |
+| install: products | pass | 263.2 s | guest memory: 632 MiB used, 2346 MiB available |
+| every service runs in one guest | pass | 151.0 s | nginx version: nginx/1.26.3 PHP 8.4.28 11.8.9-MariaDB-0+deb13u1 from Debian redis_version:7.2.4 valkey_version:8.1.1 "number" : "2.19.4", Magento CLI 2.4.8-p... |
+| home page, first visit | pass | 114.3 s | 200 |
+| home page, second visit | pass | 2.1 s | 200 |
+| a stylesheet and a script load | pass | 5.7 s | http://localhost:8089/static/version1796157725/frontend/Magento/luma/en_US/mage/calendar.css http://localhost:8089/static/version1796157725/frontend/Magento/... |
+| search finds the right product | pass | 35.5 s | one result: Sandbox Duffle Bag |
+| add to cart through the product page | pass | 60.1 s | one cart line with the right SKU and quantity 2 |
+| guest checkout over the REST API, paid by check | pass | 54.1 s | order 1 |
+| the order is in the database with the right total | pass | 1.2 s | pending 39.0000 |
+| admin login needs the password and a one-time code | pass | 69.5 s | Dashboard / Magento Admin. The password alone led back to the second factor |
+| a wrong password is refused | pass | 7.2 s | The account sign-in was incorrect or your account is disabled temporarily. Please wait and try again later. |
+| the right password with a wrong code is refused | pass | 40.5 s | Invalid code |
+| cron runs jobs | pass | 150.9 s | 23 jobs finished |
+| cache, page cache and sessions are in Valkey | pass | 584 ms | keys: 661, 12, 8 |
+| no critical errors in the store's logs | pass | 236 ms | 0 critical, 0 error reports |
+| stop every service and power off | pass | 58.7 s | clean |
+| cold start after the restart | pass | 147.6 s | guest memory: 574 MiB used, 2405 MiB available |
+| the store, search, order and admin login survived | pass | 68.6 s | all four |
+| final clean shutdown | pass | 7.1 s | clean, http://localhost:8089/ stopped |
+| checkout in a browser | skipped |  | checkout was tested through the REST API, not by clicking through its pages |
+| full sample data | skipped |  | three small test products are used instead |
+| production mode | skipped |  | the store runs in its default mode |

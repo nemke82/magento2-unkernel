@@ -5,8 +5,11 @@
 This is a local development lab. It is not production hosting, and it is not a proven security boundary.
 Do not use it to contain hostile code.
 
+- **Store secrets:** the disk images hold the store's encryption key, password hashes and two-factor settings.
+  `credentials.json` holds the passwords themselves, in plain text that only your user can read. Use test
+  data only, and never share these files. See [the desktop's security notes](docs/desktop.md#security).
 - **Network:** a guest with networking on can reach whatever your machine can reach. Egress filtering is
-  not implemented. **Do not import a production store:** nothing here yet stops its cron jobs, webhooks,
+  not implemented, except that the desktop's network is off by default. **Do not import a production store:** nothing here yet stops its cron jobs, webhooks,
   payments or email.
 - **Containers:** upstream's Docker setup allows containers every device node and, on the single-CPU
   kernel, ignores `--memory`. Containers in one guest are not strongly isolated from each other.

@@ -1,3 +1,6 @@
 # Changelog
 
-Nothing has been released yet. `0.1.0-alpha` will follow the first reproducible working store.
+Nothing has been released yet. A `0.1.0-alpha` is the next step.
+
+- Install, start, stop and test a Magento Open Source 2.4.8-p5 store, with all its services in one guest
+- Run the store on Unkernel's desktop in a browser tab, and open it in Chromium there

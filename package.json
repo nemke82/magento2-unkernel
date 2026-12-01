@@ -15,7 +15,12 @@
     "typecheck": "tsc -p .",
     "compat": "node scripts/compatibility.ts",
     "check": "tsc -p . && node scripts/compatibility.ts --check",
-    "demo": "node src/demo.ts"
+    "demo": "node src/demo.ts",
+    "store": "node src/store.ts",
+    "desktop:build": "node src/desktop/build.ts",
+    "desktop:prepare": "node src/desktop/prepare.ts",
+    "desktop": "node src/desktop/serve.ts",
+    "desktop:linux": "node src/desktop/serve.ts --linux"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

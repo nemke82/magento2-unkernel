@@ -1,6 +1,6 @@
 // A probe boots its own guest, checks one capability, and writes what happened to docs/evidence/<id>.json.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { availableParallelism, cpus, homedir, release, tmpdir, totalmem } from "node:os";
+import { availableParallelism, cpus, homedir, release, totalmem } from "node:os";
 import { join } from "node:path";
 import { Guest, type GuestOptions } from "../runtime/guest.ts";
 
@@ -25,6 +25,8 @@ export interface Context {
   boot(extra?: GuestOptions): Promise<Guest>;
   /** Runs one check. The returned text is its evidence. A throw fails the probe. */
   step(name: string, fn: () => Promise<string>): Promise<void>;
+  /** These values never reach the evidence or the terminal. */
+  hide(...secrets: string[]): void;
   /** Records something that was not tested. A skip is never a pass. */
   skip(name: string, why: string): void;
 }
@@ -49,11 +51,15 @@ export const get = (url: string) => fetch(url, { signal: AbortSignal.timeout(30_
 export async function runProbe(probe: Probe): Promise<Evidence> {
   const steps: Step[] = [];
   const guests: Guest[] = [];
-  const dir = mkdtempSync(join(tmpdir(), "m2uk-probe-"));
+  // Not in /tmp, which is often in memory: a disk image there would use the RAM the guest needs.
+  const scratch = join(process.env.XDG_CACHE_HOME ?? join(homedir(), ".cache"), "magento2-unkernel");
+  mkdirSync(scratch, { recursive: true });
+  const dir = mkdtempSync(join(scratch, "probe-"));
   let memory64: boolean | null = null;
   /** Evidence is published, so host paths are replaced before they are saved. */
-  const redact = (s: string) => s.replaceAll(dir, "<tmp>").replaceAll(root, "<repo>")
-    .replaceAll(tmpdir(), "<tmp>").replaceAll(homedir(), "<home>");
+  const secrets: string[] = [];
+  const redact = (s: string) => secrets.reduce((t, x) => t.replaceAll(x, "<secret>"), s).replaceAll(dir, "<tmp>").replaceAll(root, "<repo>")
+    .replaceAll(scratch, "<cache>").replaceAll(homedir(), "<home>");
   const ctx: Context = {
     dir,
     async boot(extra = {}) {
@@ -75,6 +81,7 @@ export async function runProbe(probe: Probe): Promise<Evidence> {
         throw e;
       }
     },
+    hide(...values) { secrets.push(...values); },
     skip(name, why) {
       steps.push({ name, status: "skipped", ms: 0, detail: why });
       console.log(`  skipped ${name}: ${why}`);
@@ -89,7 +96,7 @@ export async function runProbe(probe: Probe): Promise<Evidence> {
     if (!steps.some((s) => s.status === "fail")) {
       steps.push({ name: "harness", status: "fail", ms: 0, detail: redact((e as Error).message) });
     }
-    console.error((e as Error).message);
+    console.error(redact((e as Error).message));
   } finally {
     // A cleanup error is a failed result, never a reason to leave an older pass on disk.
     for (const clean of [...guests.map((g) => () => g.stop()), async () => rmSync(dir, { recursive: true, force: true })]) {

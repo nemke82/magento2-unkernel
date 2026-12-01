@@ -36,6 +36,32 @@ repo.magento.com needs personal keys. `mirror.mage-os.org` serves the same `mage
 them, so a probe that uses it can be run by anyone. Results name the exact package and version. This is
 Magento Open Source from a mirror, not the Mage-OS distribution (`mage-os/*`).
 
-## 7. Local first, browser-only later (2026-12-01)
+## 7. The whole desktop in a tab (2026-12-01)
 
-See [browser mode](../browser-mode.md).
+The goal is Unkernel's desktop with the store and Chromium inside it, in one tab. We build it from a pinned
+release, with a small patch and our own apps, and we do not fork it. Node installs the store. The desktop
+then reads a copy of that disk over HTTP, instead of installing a store in the browser. See
+[the desktop](../desktop.md).
+
+## 8. Four CPUs and 3 GiB for the store (2026-12-01)
+
+Every service fits in a 3 GiB guest, with about 650 MiB in use. Four CPUs shorten OpenSearch's start, and so
+the store's. These numbers come from one laptop.
+
+## 9. Two-factor login stays on (2026-12-01)
+
+The tests log in to the admin the normal way, with a generated one-time code secret. Nothing is turned off
+to make them pass.
+
+## 10. Pinned package versions (2026-12-01)
+
+`src/store/composer.lock` names all 624 packages. 398 come from the mirror with a checksum. The 226 from GitHub
+are tied to an exact commit, but have no checksum. To update it, make a new lock file with Composer for the
+new store version, read what changed, run `composer audit --locked`, and run the d1 probe.
+
+## 11. Speed, but not at any cost (2026-12-01)
+
+Every speedup was measured, and those that made no difference were left out, except downloading OpenSearch
+together with the packages, which does no harm. Debian's configuration tool takes a large part of the package
+install. We did not replace it, because that would leave Debian's records wrong for later updates.
+OpenSearch keeps its scripting module, because the store's code uses it for sorting.

@@ -2,31 +2,30 @@
 
 There are two different things this can mean.
 
-## 1. Guest on your machine, store in a browser tab
+## 1. Store on your machine, opened in a browser tab
 
 Node runs the guest and forwards a port on `127.0.0.1` to it. Any browser can open it, as with any local
 web server. Cookies, redirects and logins are ordinary HTTP, with nothing in between. No domain,
 certificate or hosting is needed: browsers treat `http://localhost` as a secure context.
 
-This is the path the project is built on. The [README](../README.md#try-it-in-your-browser) shows how to
-try it.
+`npm run store` does this. See the [README](../README.md#3-the-store-in-your-own-browser).
 
 ## 2. Everything inside the tab
 
-The kernel can also run in the page itself, as on [unkernel.dev](https://unkernel.dev). **This project has
-not built or tested that.** What follows comes from reading upstream's source.
+This works, in the [desktop](desktop.md). Node.js still serves the page and the disk on your computer, and the
+store itself runs in the tab. How the problems were solved:
 
-Upstream's page shows guest web servers at `/vm/<id>/<port>/`, through a service worker that passes each
-request to the page that runs the guest. For a store, these are the open problems:
-
-| Problem | Why it matters |
+| Problem | What the desktop does |
 | --- | --- |
-| **Cookies.** The service worker drops `Set-Cookie`, because a response it makes cannot set cookies | Catalog pages could look fine while cart, checkout, login and admin all fail. This needs a cookie jar kept by the page, plus a replacement for `document.cookie`, which store scripts also use |
-| **Base URL.** The path has an id that changes on every boot | Stores write absolute URLs into pages and into the database. This needs a stable path or an origin of its own |
-| **Internet access.** A page cannot open TCP connections, so it needs a Wisp proxy. The public one accepts only known origins | Composer and apt need a proxy we run, or the store has to be fully installed in advance. The proxy can read unencrypted traffic, so it must never carry customer data |
-| **Memory.** Upstream picks 2 GiB at most by default, and the kernel it ships has 32-bit memory, so 4 GiB is its limit | A full stack with search is a tight fit |
-| **Image size.** An installed store may be a large download. We have not built or measured one | Reading a disk image in ranges is one way to avoid downloading all of it. It also needs a review of what may be redistributed |
-| **Isolation.** Several CPUs need COOP and COEP response headers | The host has to let us set headers. GitHub Pages does not |
+| **Cookies.** Unkernel's preview drops them, which breaks the cart, checkout and login | Chromium runs in the guest and connects straight to nginx |
+| **Base URL.** The preview's address changes on every start | Chromium always uses `localhost:8089`, like the local store |
+| **Internet access.** A page can only reach the internet through a proxy | The store is installed beforehand, and the network is off |
+| **Memory.** A guest can have at most 4 GiB | It has 3584 MiB, for the store and Chromium |
+| **Image size.** The prepared disk uses 3.3 GB | The page reads only the parts it needs |
+| **Isolation.** Several CPUs need COOP and COEP response headers | The page's server sends them |
+
+A public demo is **not** solved. It would need a disk with its own credentials and no private data, a review
+of what may be redistributed, and hosting that can send these headers.
 
 ## Is a domain needed?
 
