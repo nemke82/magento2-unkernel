@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- npm run public:site fills in the {{...}} values. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licenses and sources</title>
+<style>
+  :root { --bg: #fbfaf8; --fg: #1d1b19; --muted: #5f5a54; --line: #e4e0da; --accent: #c2410c; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #141312; --fg: #eeebe7; --muted: #a39d96; --line: #2e2b28; --accent: #fb923c; }
+  }
+  :root[data-theme="dark"] { --bg: #141312; --fg: #eeebe7; --muted: #a39d96; --line: #2e2b28; --accent: #fb923c; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 16px 4rem; }
+  h1 { font-size: 1.8rem; margin: 0 0 1rem; }
+  h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+  a { color: var(--accent); }
+  .table { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code { font: .9em ui-monospace, SFMono-Regular, Menlo, monospace; }
+  p { max-width: 44rem; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/">← Back</a></p>
+  <h1>Licenses and sources</h1>
+  <p>This website gives your browser a disk image (<code>disk-{{DISK_ID}}.img</code>) that holds a Debian system with a
+    Magento Open Source store and the software it needs. Each program in it keeps its own license. These lists name the
+    exact versions, so the source code of each one can be found.</p>
+
+  <div class="table"><table>
+    <tr><th>What</th><th>License</th><th>Exact versions and source</th></tr>
+    <tr><td>Debian packages: Linux tools, nginx, PHP, MariaDB, Valkey, Chromium and others</td><td>Each package's own, in
+      <code>/usr/share/doc/&lt;package&gt;/copyright</code> on the disk</td>
+      <td><a href="debian-packages.txt">Package list with versions</a>. The source of every Debian version is kept at
+      <a href="https://snapshot.debian.org/">snapshot.debian.org</a>.</td></tr>
+    <tr><td>Magento Open Source {{STORE_VERSION}} and its PHP libraries</td><td>OSL-3.0, AFL-3.0 and others, per package</td>
+      <td><a href="composer.lock.json">composer.lock</a>: each package's exact version, and its source repository and
+      commit where the package names one</td></tr>
+    <tr><td>OpenSearch {{OPENSEARCH_VERSION}} (the "min" build)</td><td>Apache-2.0</td>
+      <td><a href="https://github.com/opensearch-project/OpenSearch/tree/{{OPENSEARCH_VERSION}}">github.com/opensearch-project/OpenSearch</a></td></tr>
+    <tr><td>Eclipse Temurin 21.0.8, the Java runtime bundled with OpenSearch</td><td>GPL-2.0 with Classpath exception, and others</td>
+      <td><a href="https://github.com/adoptium/jdk21u">github.com/adoptium/jdk21u</a>, tag <code>jdk-21.0.8+9</code>; its
+      notices are in <code>/opt/opensearch/jdk/legal</code> on the disk</td></tr>
+    <tr><td>Unkernel: the Linux kernel, its tools and the Debian base image</td><td>GPL-2.0 and others</td>
+      <td>Downloaded from Unkernel's mirror, not this website. <a href="https://github.com/pithings/unkernel">Source</a> and
+      <a href="https://github.com/pithings/unkernel/blob/main/THIRD-PARTY.md">notices</a></td></tr>
+    <tr><td>Unkernel's desktop page and the packages it bundles</td><td>MIT and others</td>
+      <td><a href="/licenses.md">Their licenses</a>, <a href="https://github.com/pithings/unkernel">source</a></td></tr>
+    <tr><td>magento2-unkernel, which builds this website</td><td><a href="LICENSE.txt">MIT</a></td>
+      <td><a href="{{REPO_URL}}">{{REPO_URL}}</a>, <a href="THIRD-PARTY-NOTICES.md">third-party notices</a></td></tr>
+  </table></div>
+
+  <p>This page lists where the source is. It is not a complete review of every license's terms for the exact binaries on
+    the disk.</p>
+
+  <h2>Trademarks</h2>
+  <p>Magento is a trademark of Adobe. This is an independent project, not affiliated with, endorsed by or sponsored by Adobe
+    or the Unkernel maintainers. The store shows its own logos and theme, as installed.</p>
+</main>
+</body>
+</html>

@@ -128,14 +128,21 @@ server {
       await launchOpensearch(g);
       // The lock file names every package's exact version, so Composer neither chooses versions nor takes new ones.
       await g.writeFile("/srv/m2uk/composer.lock", readFileSync(join(import.meta.dirname, "composer.lock"), "utf8"));
-      const composer = "COMPOSER_HOME=/var/cache/composer COMPOSER_MEMORY_LIMIT=-1 composer";
+      // Composer gives each connection 10 s. Through the guest's network some GitHub downloads sometimes do not
+      // connect in time, so it opens fewer at once, and a failed install is tried again: it keeps what it has.
+      const composer = "COMPOSER_HOME=/var/cache/composer COMPOSER_MEMORY_LIMIT=-1 COMPOSER_MAX_PARALLEL_HTTP=6 composer";
       await g.sh(`exec 3>&2 >/var/log/m2uk/composer.log 2>&1
         trap '[ $? -eq 0 ] || tail -20 /var/log/m2uk/composer.log >&3' EXIT
         rm -rf /srv/store && mkdir -p /srv/store /var/cache/composer && chown www-data:www-data /srv/store /var/cache/composer
         ${asWeb(`${composer} create-project --no-install --no-interaction --no-progress --repository-url=${STORE_REPOSITORY} ${STORE_PACKAGE}=${STORE_VERSION} /srv/store`)}
         install -o www-data -g www-data -m 644 /srv/m2uk/composer.lock /srv/store/composer.lock
         ${asWeb(`${composer} validate --no-interaction --no-check-all --no-check-publish`)}
-        ${asWeb(`${composer} install --no-interaction --no-progress --no-dev --prefer-dist`)}
+        for try in 1 2 3; do
+          ${asWeb(`${composer} install --no-interaction --no-progress --no-dev --prefer-dist`)} && break
+          [ "$try" -lt 3 ] || exit 1
+          echo "composer install failed, trying again ($try of 2)"
+          sleep 30
+        done
         rm -rf /var/cache/composer`, 7_200_000);
     },
   },

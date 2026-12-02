@@ -9,11 +9,13 @@
 </p>
 
 <p align="center">
+  <a href="https://magento2-unkernel.pages.dev"><b>Try it online</b></a> ·
   <a href="#start-here">Start here</a> ·
   <a href="#what-works-today">What works</a> ·
   <a href="docs/compatibility.md">Test results</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
-  <a href="docs/desktop.md">Desktop</a>
+  <a href="docs/desktop.md">Desktop</a> ·
+  <a href="docs/public-site.md">Website</a>
 </p>
 
 A full Magento Open Source 2.4.8-p5 store (nginx, PHP-FPM, MariaDB, Valkey and OpenSearch) running on a
@@ -22,7 +24,14 @@ real Linux kernel compiled to WebAssembly. No virtual machine and no Docker on y
 
 ## Start here
 
-You need Linux, [Node.js 24 or newer](https://nodejs.org), Git and Chrome or Edge.
+**Try it online, with nothing to install: <https://magento2-unkernel.pages.dev>**
+
+Open it in desktop Chrome or Edge with about 5 GB of free memory, choose **Launch the desktop**, then
+**Magento → Start store** and **Storefront**. The store comes ready installed. On our older test laptop, Linux
+starts in about 15 seconds, the store in about 5.5 minutes, and the first shop page about 4 minutes later.
+If Chromium's page stays blank, press its reload button. A first visit downloads about 1.4 GB.
+
+**Or run it on your own computer.** You need Linux, [Node.js 24 or newer](https://nodejs.org), Git and Chrome or Edge.
 
 **See Linux running in a browser tab** (about a minute):
 
@@ -189,6 +198,25 @@ They are in `~/.local/share/magento2-unkernel/store/credentials.json`, which onl
 | The desktop says `Open the desktop with the link...` | Use the newest link. Each start makes a new one, and the old ones stop working |
 | `desktop.localhost` does not open | Use Chrome or Edge, which need no setup for this name |
 | Very slow, or the tab stops | Free up memory. Close other programs and tabs, and do not run the store at the same time |
+
+## Make it a website
+
+The store desktop can also be a public website, as [unkernel.dev](https://unkernel.dev) is: visitors open
+one address, and Linux, the store and Chromium run in their browser tab, with nothing to install. The store
+comes ready installed on its disk, so visitors only wait for **Start store**. It uses its own public store,
+never yours, and runs on Cloudflare's free plans with no domain needed:
+
+```sh
+npm run desktop:build
+npm run public:store       # about 32 minutes. Ctrl-C when it prints the address, and wait for "stopped"
+npm run public:prepare     # about 17 minutes
+npm run public:site
+npm run public:preview     # try it at http://localhost:8091
+npm run public:publish -- --project <name>   # after npx wrangler login
+```
+
+It runs at <https://magento2-unkernel.pages.dev>. From there, on our test laptop, Linux started in 15 seconds
+and the store in 5.5 minutes, and a first visit downloads about 1.4 GB. [How it works, costs and licenses](docs/public-site.md).
 
 ## How it works
 

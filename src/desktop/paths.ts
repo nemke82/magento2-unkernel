@@ -6,7 +6,12 @@ export const desktopDir = join(storeDir(), "../desktop");
 /** Names the disk in use: { "id": "..." }. A prepared disk is never changed, and a new one gets a new id. */
 export const currentFile = join(desktopDir, "current.json");
 export const diskFile = (id: string) => join(desktopDir, `disk-${id}.img`);
-export const buildDir = join(process.env.XDG_CACHE_HOME ?? join(homedir(), ".cache"), "magento2-unkernel/desktop-build");
+const cacheDir = join(process.env.XDG_CACHE_HOME ?? join(homedir(), ".cache"), "magento2-unkernel");
+export const buildDir = join(cacheDir, "desktop-build");
+/** npm run public:site makes the deployment here: the website in site/, its function in functions/, the disk's parts in disk/. */
+export const deployDir = join(cacheDir, "public-deploy");
+export const siteDir = join(deployDir, "site");
+export const partsDir = join(deployDir, "disk");
 /** Not 8089, so the desktop and `npm run store` can both run. */
 export const DESKTOP_PORT = 8090;
 /**

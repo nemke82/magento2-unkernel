@@ -51,7 +51,7 @@ index 05a9eb8..0ef6d48 100644
 +			// magento2-unkernel: the store's disk, read by URL. Its changes are kept in IndexedDB.
 +			if (M2UK_STORE) {
 +				const r = await fetch(M2UK_STORE, { cache: "no-store" });
-+				if (!r.ok) throw new Error(`the store's disk is not available (${r.status}): open the desktop with the link that npm run desktop printed`);
++				if (!r.ok) throw new Error(`the store's disk is not available (${r.status}): reload the page. Locally, open the desktop with the link that npm run desktop printed`);
 +				// { linux: true }: the desktop without a store, on its own data disk as usual.
 +				const store = await r.json() as { linux: true } | { linux?: undefined; url: string; persist: string };
 +				if (!store.linux) {

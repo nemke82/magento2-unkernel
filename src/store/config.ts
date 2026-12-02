@@ -17,7 +17,22 @@ export const STORE_URL = `http://localhost:${STORE_PORT}/`;
 export const GUEST_HTTP_PORT = 8080;
 
 export const STORE_GUEST = { memoryMiB: 3072, cpus: 4, diskGiB: 20 };
-export const storeDir = () => process.env.M2UK_STORE_DIR ?? join(homedir(), ".local/share/magento2-unkernel/store");
+const dataRoot = join(homedir(), ".local/share/magento2-unkernel");
+/** The store you use yourself. Its logins are private. */
+export const PRIVATE_STORE_DIR = join(dataRoot, "store");
+/** The store that goes on a public website. Its logins are published with it, so it is never your own. */
+export const PUBLIC_STORE_DIR = join(dataRoot, "public/store");
+/**
+ * M2UK_PUBLIC=1 picks the public store, always at its fixed place. M2UK_STORE_DIR picks any other directory,
+ * for tests, and never together with M2UK_PUBLIC: then a public disk could be made from some other store.
+ */
+export function storeDir(): string {
+  if (process.env.M2UK_PUBLIC === "1") {
+    if (process.env.M2UK_STORE_DIR) throw new Error("M2UK_PUBLIC and M2UK_STORE_DIR cannot be used together");
+    return PUBLIC_STORE_DIR;
+  }
+  return process.env.M2UK_STORE_DIR ?? PRIVATE_STORE_DIR;
+}
 
 export const FIXTURES = [
   { sku: "sandbox-duffle", name: "Sandbox Duffle Bag", price: 34 },

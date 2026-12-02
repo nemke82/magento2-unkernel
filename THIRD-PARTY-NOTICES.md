@@ -18,7 +18,9 @@ guest image, no store code and no sample data. These are downloaded on your mach
 | BusyBox container image | GPL-2.0 | Docker Hub, in the guest |
 
 Anyone who redistributes the kernel bundle or a guest image has to meet the license terms of the exact
-builds they ship, including the GPL's source requirement. This project redistributes neither.
+builds they ship, including the GPL's source requirement. This repository redistributes neither. The
+one exception is `npm run public:publish`, which publishes a store disk on a website when you run it: see
+[the public website's licenses](docs/public-site.md#licenses).
 
 The screenshots show the software above running, with its own logos and theme.
 

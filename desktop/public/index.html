@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- npm run public:site fills in the {{...}} values. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>magento2-unkernel</title>
+<meta name="description" content="A Magento Open Source store with nginx, PHP, MariaDB, Valkey and OpenSearch, running on Linux inside this browser tab.">
+<link rel="icon" href="/icon-192.png">
+<style>
+  :root {
+    --bg: #fbfaf8; --fg: #1d1b19; --muted: #5f5a54; --line: #e4e0da; --card: #ffffff;
+    --accent: #c2410c; --accent-fg: #ffffff; --code: #f3f0eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141312; --fg: #eeebe7; --muted: #a39d96; --line: #2e2b28; --card: #1c1a18;
+      --accent: #fb923c; --accent-fg: #1a0d03; --code: #24211f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141312; --fg: #eeebe7; --muted: #a39d96; --line: #2e2b28; --card: #1c1a18;
+    --accent: #fb923c; --accent-fg: #1a0d03; --code: #24211f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 52rem; margin: 0 auto; padding: 3rem 16px 4rem; }
+  h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 .5rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.15rem; margin: 2.5rem 0 .75rem; }
+  .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 1.75rem; max-width: 40rem; }
+  .launch { display: inline-block; background: var(--accent); color: var(--accent-fg); font-weight: 650; font-size: 1.1rem;
+    padding: .8rem 1.6rem; border-radius: 10px; text-decoration: none; }
+  .launch:hover { filter: brightness(1.08); }
+  .launch:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .note { color: var(--muted); font-size: .95rem; margin: .9rem 0 0; }
+  #check { margin: .9rem 0 0; font-size: .95rem; }
+  #check.bad { color: var(--accent); font-weight: 600; }
+  figure { margin: 2.5rem 0 0; }
+  figure img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; text-align: center; }
+  ol, ul { padding-left: 1.3rem; }
+  li { margin: .35rem 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+  .card h3 { margin: 0 0 .35rem; font-size: 1rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  kbd, code { background: var(--code); border-radius: 5px; padding: .05rem .35rem; font: .9em ui-monospace, SFMono-Regular, Menlo, monospace; }
+  a { color: var(--accent); }
+  footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+  footer p { margin: .4rem 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>A Magento store, running inside this browser tab</h1>
+  <p class="lead">Magento Open Source {{STORE_VERSION}} with nginx, PHP, MariaDB, Valkey and OpenSearch, on a Linux desktop
+    that runs in WebAssembly. Chromium inside the desktop shows the store. Nothing to install.</p>
+
+  <a class="launch" href="{{DESKTOP_URL}}">Launch the desktop</a>
+  <p id="check" role="status"></p>
+  <p class="note">Desktop Chrome or Edge, with about 5 GB of free memory. A first visit downloads about 1.4 GB, as the
+    store needs it. On an older laptop, Linux starts in 3 seconds, the store in about 5 minutes, and the first shop page
+    in about 2 more.</p>
+
+  <figure>
+    <img src="/desktop-cart.png" width="1280" height="800" alt="Chromium inside the desktop, showing a product page of the store with 1 item in the cart">
+    <figcaption>Chromium, the store and all its services, inside one browser tab</figcaption>
+  </figure>
+
+  <h2>How to try it</h2>
+  <ol>
+    <li>Choose <b>Launch the desktop</b> and wait for Linux to start.</li>
+    <li>Open the app launcher in the dock (or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>), then the <b>Magento</b> folder.</li>
+    <li>Choose <b>Start store</b> and wait for <code>The store is ready</code>. This takes a few minutes.</li>
+    <li>Choose <b>Storefront</b>. If Chromium's page is still blank after 2 minutes, press its reload button. Then
+      search for <code>duffle</code> and add the bag to your cart.</li>
+    <li>For the admin, choose <b>Admin login</b> to see the user, password and two-factor code, then <b>Store admin</b>.</li>
+    <li>When you are done, close Chromium and choose <b>Stop store</b>, so the store's data is saved.</li>
+  </ol>
+
+  <h2>Good to know</h2>
+  <div class="grid">
+    <div class="card"><h3>It stays in your browser</h3><p>The store runs on your computer, in this tab, with its network off, so what you
+      do in it is not sent anywhere. Your browser downloads the Linux kernel and Debian from Unkernel's mirror, and the
+      store's disk from this site. There is no analytics.</p></div>
+    <div class="card"><h3>Your changes are kept</h3><p>Orders, products and settings are saved in this browser. To start over,
+      use <a href="/reset.html">reset</a> and tick the box for saved disks.</p></div>
+    <div class="card"><h3>A demo, not a shop</h3><p>The admin login is the same for everyone and shown on screen. Use test data only.
+      It is slower than a real server.</p></div>
+    <div class="card"><h3>Run it yourself</h3><p>The <a href="{{REPO_URL}}">source code</a> also runs the store on your own computer,
+      and makes this website.</p></div>
+  </div>
+
+  <footer>
+    <p>Built on <a href="https://github.com/pithings/unkernel">Unkernel</a>, a Linux kernel compiled to WebAssembly. The kernel and the
+      Debian base image are downloaded from Unkernel's mirror.</p>
+    <p><a href="/licenses/">Licenses and source code</a> of the software in the store's disk and in this page.</p>
+    <p>Magento is a trademark of Adobe. This is an independent project, not affiliated with or endorsed by Adobe or the Unkernel maintainers.</p>
+  </footer>
+</main>
+<script>
+  // Says so at once when this browser cannot run the desktop, instead of failing after a download.
+  (function () {
+    var out = document.getElementById("check");
+    var problems = [];
+    if (!window.crossOriginIsolated) problems.push("this page is not cross-origin isolated");
+    if (typeof WebAssembly !== "object") problems.push("WebAssembly is off");
+    if (!("Worker" in window)) problems.push("web workers are off");
+    if (/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) problems.push("phones and tablets do not have enough memory");
+    var brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+    var chromium = brands.some(function (b) { return /Chrom|Edge/.test(b.brand); });
+    if (problems.length) {
+      out.className = "bad";
+      out.textContent = "This browser probably cannot run it: " + problems.join(", ") + ".";
+    } else if (!chromium) {
+      out.textContent = "This was tested in Chrome only. Other browsers may not work.";
+    }
+  })();
+</script>
+</body>
+</html>

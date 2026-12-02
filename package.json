@@ -13,14 +13,20 @@
   "scripts": {
     "probe": "node probes/run.ts",
     "typecheck": "tsc -p .",
+    "test": "node --test test/*.test.ts",
     "compat": "node scripts/compatibility.ts",
-    "check": "tsc -p . && node scripts/compatibility.ts --check",
+    "check": "tsc -p . && node --test test/*.test.ts && node scripts/compatibility.ts --check",
     "demo": "node src/demo.ts",
     "store": "node src/store.ts",
     "desktop:build": "node src/desktop/build.ts",
     "desktop:prepare": "node src/desktop/prepare.ts",
     "desktop": "node src/desktop/serve.ts",
-    "desktop:linux": "node src/desktop/serve.ts --linux"
+    "desktop:linux": "node src/desktop/serve.ts --linux",
+    "public:store": "M2UK_PUBLIC=1 node src/store.ts",
+    "public:prepare": "M2UK_PUBLIC=1 node src/desktop/prepare.ts",
+    "public:site": "node src/desktop/site.ts",
+    "public:preview": "node src/desktop/preview.ts",
+    "public:publish": "node src/desktop/publish.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

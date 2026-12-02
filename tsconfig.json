@@ -5,5 +5,5 @@
     "strict": true, "noEmit": true, "skipLibCheck": true,
     "erasableSyntaxOnly": true, "allowImportingTsExtensions": true, "verbatimModuleSyntax": true
   },
-  "include": ["src", "probes", "scripts"]
+  "include": ["src", "probes", "scripts", "test", "desktop/public/functions"]
 }
