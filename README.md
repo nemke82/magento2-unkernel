@@ -56,6 +56,8 @@ Then open the link it prints. That's it. To get the store inside the browser-tab
 
 <p align="center"><img alt="A product page of the sandbox store in Chromium, after adding the product to the cart, which shows 1" src="assets/desktop-cart.png" width="820"><br><sub>Chromium, the store and its services, all running inside one browser tab</sub></p>
 
+<p align="center"><img alt="The live website in a browser tab: the Magento admin dashboard in Chromium inside the desktop, next to the Admin login app's terminal with the demo user, password and two-factor code" src="assets/desktop-admin.png" width="820"><br><sub>The admin on the live website. <b>Admin login</b> shows the public demo's login and a fresh two-factor code</sub></p>
+
 > [!IMPORTANT]
 > **This is experimental.** Use it for test data only, never for production or customer data. See
 > [Security](SECURITY.md).
@@ -75,7 +77,7 @@ WebAssembly.
 | **Cron, cache and sessions** | Jobs finish, and Valkey holds the data | ✅ |
 | **Restart** | Products, search, the order and admin login are still there | ✅ |
 | **Linux desktop in a browser tab** | Starts in about 3 seconds, with its own empty disk | ✅ by hand, in headless Chrome, including installing a package with apt |
-| **Store desktop in a browser tab** | Start and stop the store. In Chromium: home page, search, product page, add to cart. Changes are kept after the browser closes | ✅ by hand, in headless Chrome. The admin was not tried |
+| **Store desktop in a browser tab** | Start and stop the store. In Chromium: home page, search, product page, add to cart. Changes are kept after the browser closes | ✅ by hand, in headless Chrome. The admin with two-factor login, by hand on the live website |
 | Network, disk, host directories | DNS, HTTPS, restarts, read-only and read-write mounts | ✅ |
 | Docker Engine | Ports, DNS, no HTTP between separate networks, volumes, restart | ✅ memory limits not tested |
 | Docker Compose, full sample data, production mode | | Not tested |
@@ -161,8 +163,9 @@ Open the link it prints in Chrome or Edge. **Keep that link private.** Then:
    the product, and choose **Add to Cart**. The cart then shows **1**.
 4. When you are done, close Chromium and choose **Stop store**. Then you can close the tab.
 
-**Store admin** opens the admin in the same way. We have not tested it in the desktop yet. The user,
-password and two-factor secret are the same as [below](#admin-login). Make the one-time code just before you
+**Store admin** opens the admin in the same way, and it works there. On your own desktop, the user,
+password and two-factor secret are the same as [below](#admin-login). On the public website, **Admin login**
+shows them. Make the one-time code just before you
 send it: the store accepts it for at most 59 seconds.
 
 <p align="center"><img alt="The Magento folder in the desktop's launcher: Start store, Storefront, Store admin and Stop store" src="assets/desktop-apps.png" width="420"></p>

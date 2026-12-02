@@ -39,8 +39,9 @@ progress page from about 3 min 46 s, and turned into the shop by itself, with no
 the same time slows search's start by about as much as it saves, so the whole wait is about the same as
 starting by hand; what changed is that nothing needs a click, progress shows, and the first page is not blank.
 
-Not tested yet: a second visit (the browser caches what it read), the admin in this
-desktop, and other computers.
+The admin, with **Admin login**'s user, password and two-factor code, was used by hand on the live website.
+
+Not tested yet: a second visit (the browser caches what it read), and other computers.
 
 ## Costs
 
