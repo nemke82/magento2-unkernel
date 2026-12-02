@@ -41,6 +41,12 @@ starting by hand; what changed is that nothing needs a click, progress shows, an
 
 The admin, with **Admin login**'s user, password and two-factor code, was used by hand on the live website.
 
+Then **Open store** was changed to read OpenSearch's and Chromium's files ahead, in large reads, and to start
+Chromium only once OpenSearch has done its slow part. Through `npm run public:preview`, the store was ready
+338 s after Open store began, against 497 s before. On the live website, over a home connection, the store was
+ready 501 s after **Launch** and the shop page showed at 574 s; there, the download is a large part of the wait.
+These are single runs on a busy laptop.
+
 Not tested yet: a second visit (the browser caches what it read), and other computers.
 
 ## Costs

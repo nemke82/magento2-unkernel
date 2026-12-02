@@ -1,8 +1,11 @@
 #!/bin/sh
-# Open store: starts the store with a progress bar, and Chromium at the same time on a page that shows the
-# same progress. When the store is ready, that page becomes the shop. Chromium runs at the lowest priority, so
-# it only takes CPU time that the store's start leaves, and its network service runs in its main process: as a
-# process of its own it crashed once while starting, and left the first page blank.
+# Open store: starts the store with a progress bar, then Chromium on a page that shows the same progress. When
+# the store is ready, that page becomes the shop.
+# - OpenSearch's start is the slowest part. Its files, then Chromium's, are read ahead at once, in large reads at
+#   low priority: on a first visit they come over the network, and OpenSearch alone reads them in small pieces.
+# - Chromium starts once OpenSearch has done its slow part (its log says "initialized"), because both at once
+#   need the same CPUs. It runs at the lowest priority, with its network service in its main process: as a
+#   process of its own it crashed once while starting, and left the first page blank.
 # A second Open store while one runs follows the first, instead of starting the store twice.
 URL=http://localhost:8089/
 D=/tmp/m2uk
@@ -14,6 +17,11 @@ EXPECT=330 # seconds a start took on the test laptop, on a first visit; only for
 if [ "$(id -u)" = 0 ]; then SU=; else SU="sudo -n"; fi
 T0=$(date +%s)
 CP=
+TIMES=$D/times.log
+mark() { echo "$(( $(date +%s) - T0 )) s: $1" >>"$TIMES"; }
+# Reads files ahead: whole files, a few at a time, at low priority. Nothing waits for it.
+prefetch() { find "$@" -type f -size +0 2>/dev/null | nice -n 10 xargs -r -P 4 -n 16 cat >/dev/null 2>&1; }
+os_initialized() { grep -q '\] initialized$' /opt/opensearch/logs/stdout.log 2>/dev/null; }
 
 if [ ! -x /usr/local/sbin/m2uk-store ]; then
 	echo "This desktop has no store. Open it from the store's website, or with npm run desktop."
@@ -75,7 +83,9 @@ draw() {
 	step 'store is ready' "Search (OpenSearch)"
 	[ -n "$mb" ] && printf '\n  Read from the store'"'"'s disk: %s MB. On a first visit, most of it is downloaded now.\n' "$mb"
 	[ -n "$late" ] && printf '\n %s\n' "$late"
-	printf '\n  Chromium is starting at the same time, and opens the shop by itself.\n  Keep this tab open. Nothing here needs a click.\n'
+	if [ -n "$CP" ]; then printf '\n  Chromium is starting, and opens the shop by itself.\n'
+	else printf '\n  Chromium starts when search is nearly ready, and then opens the shop by itself.\n'; fi
+	printf '  Keep this tab open. Nothing here needs a click.\n'
 	page '<meta http-equiv="refresh" content="4">' "<h1>Starting the Magento store</h1><div class=bar><i style=\"width:$pct%\"></i></div><p>$label … <span class=m>$(( el / 60 )):$(printf '%02d' $(( el % 60 )))</span></p><p class=m>Database, cache, web server, then search, which takes longest. This page turns into the shop by itself.${mb:+ Read from the store's disk so far: $mb MB.}$late</p>"
 }
 
@@ -84,6 +94,7 @@ ready() {
 }
 
 chromium_start() {
+	mark "chromium started"
 	nice -n 19 dbus-run-session -- chromium --no-first-run --no-default-browser-check --disable-background-networking \
 		--enable-features=NetworkServiceInProcess2 --new-window "file://$WAIT" >"$D/chromium.log" 2>&1 &
 	CP=$!
@@ -121,14 +132,19 @@ cancelled() {
 trap cancelled INT TERM HUP
 
 : >"$LOG"
+: >"$TIMES"
+mark "open store"
+( prefetch /opt/opensearch/app.jsa /opt/opensearch/jdk/lib /opt/opensearch/lib /opt/opensearch/modules; mark "opensearch files read"
+  prefetch /usr/lib/chromium; mark "chromium files read" ) &
 draw
-chromium_start
 $SU /usr/local/sbin/m2uk-store start >"$LOG" 2>&1 &
 SP=$!
 while kill -0 "$SP" 2>/dev/null; do
+	if [ -z "$CP" ] && has 'waiting for opensearch' && os_initialized; then mark "opensearch initialized"; chromium_start; fi
 	draw
 	sleep 2
 done
+mark "store ready"
 if ! wait "$SP"; then
 	rm -rf "$LOCK"
 	printf '\n  The store did not start. Its last messages:\n\n'
