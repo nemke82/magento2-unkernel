@@ -79,8 +79,8 @@ async function main(): Promise<void> {
   copyFileSync(join(repo, "LICENSE"), join(siteDir, "licenses/LICENSE.txt"));
   copyFileSync(join(repo, "THIRD-PARTY-NOTICES.md"), join(siteDir, "licenses/THIRD-PARTY-NOTICES.md"));
   copyFileSync(join(repo, "assets/desktop-cart.png"), join(siteDir, "desktop-cart.png"));
-  copyFileSync(join(repo, "assets/magento2-unkernel.mp4"), join(siteDir, "video.mp4"));
-  copyFileSync(join(repo, "assets/video-poster.jpg"), join(siteDir, "video-poster.jpg"));
+  copyFileSync(join(repo, "assets/howto.mp4"), join(siteDir, "howto.mp4"));
+  copyFileSync(join(repo, "assets/howto-poster.jpg"), join(siteDir, "howto-poster.jpg"));
   writeFileSync(join(siteDir, "_headers"), HEADERS);
   // Without it, Cloudflare Pages answers every unknown path with the landing page.
   writeFileSync(join(siteDir, "404.html"), '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
