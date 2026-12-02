@@ -165,7 +165,9 @@ Open the link it prints in Chrome or Edge. **Keep that link private.** Then:
 
 **Store admin** opens the admin in the same way, and it works there. On your own desktop, the user,
 password and two-factor secret are the same as [below](#admin-login). On the public website, **Admin login**
-shows them. Make the one-time code just before you
+shows them.
+
+<p align="center"><img alt="The Magento admin's Stores, Configuration, Advanced, System page in Chromium inside the desktop on the live website" src="assets/desktop-admin-config.png" width="820"><br><sub>Store configuration in the admin, on the live website</sub></p> Make the one-time code just before you
 send it: the store accepts it for at most 59 seconds.
 
 <p align="center"><img alt="The Magento folder in the desktop's launcher: Start store, Storefront, Store admin and Stop store" src="assets/desktop-apps.png" width="420"></p>
