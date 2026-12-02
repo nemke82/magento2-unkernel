@@ -18,7 +18,7 @@
   <a href="docs/public-site.md">Website</a>
 </p>
 
-<p align="center"><a href="https://github.com/nemke82/magento2-unkernel/blob/main/assets/magento2-unkernel.mp4"><img alt="Play the 22-second video: a Magento store running inside one browser tab, and how it works" src="assets/video-poster.jpg" width="820"></a><br><sub>▶ <a href="https://github.com/nemke82/magento2-unkernel/blob/main/assets/magento2-unkernel.mp4">Watch the 22-second video</a></sub></p>
+https://github.com/user-attachments/assets/7bb9bc6e-5b8b-4d1b-b02c-9ee5dccbdfea
 
 A full Magento Open Source 2.4.8-p5 store (nginx, PHP-FPM, MariaDB, Valkey and OpenSearch) running on a
 real Linux kernel compiled to WebAssembly. No virtual machine and no Docker on your computer. It can even run
