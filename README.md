@@ -9,29 +9,50 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
+  <a href="#start-here">Start here</a> ·
   <a href="#what-works-today">What works</a> ·
   <a href="docs/compatibility.md">Test results</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="docs/desktop.md">Desktop</a>
 </p>
 
-Magento Open Source 2.4.8-p5 with nginx, PHP-FPM, MariaDB, Valkey and OpenSearch, all in one sandbox. No
-virtual machine and no Docker on your computer. Run it two ways:
+A full Magento Open Source 2.4.8-p5 store (nginx, PHP-FPM, MariaDB, Valkey and OpenSearch) running on a
+real Linux kernel compiled to WebAssembly. No virtual machine and no Docker on your computer. It can even run
+**entirely inside one browser tab**, on a Linux desktop with Chromium showing the store.
 
-- **Desktop:** everything runs **inside one browser tab**, with a Linux desktop. Chromium in that desktop
-  opens the store.
-- **Local store:** Node.js runs the sandbox, and any browser on your computer opens the store.
+## Start here
 
-It is built on [Unkernel](https://github.com/pithings/unkernel), a real Linux kernel compiled to WebAssembly
-that runs unmodified arm64 programs.
+You need Linux, [Node.js 24 or newer](https://nodejs.org), Git and Chrome or Edge.
+
+**See Linux running in a browser tab** (about a minute):
+
+```sh
+git clone https://github.com/nemke82/magento2-unkernel.git && cd magento2-unkernel && npm ci && npm run desktop:build && npm run desktop:linux
+```
+
+**Install and start the Magento store** (once installed, it starts in about 2.5 minutes):
+
+```sh
+git clone https://github.com/nemke82/magento2-unkernel.git && cd magento2-unkernel && npm ci && npm run store
+```
+
+Then open the link it prints. That's it. To get the store inside the browser-tab desktop too, see
+[the store desktop](#2-the-store-on-the-desktop).
+
+> [!NOTE]
+> **How long the first install takes depends on your computer.** On our older test laptop (Intel i7-4810MQ,
+> 16 GB) it took about **30 minutes**. On a modern laptop or desktop it should be much faster, roughly
+> **5 minutes** by our estimate, which has not been measured yet. Your results are
+> [very welcome](CONTRIBUTING.md).
 
 <p align="center"><img alt="A product page of the sandbox store in Chromium, after adding the product to the cart, which shows 1" src="assets/desktop-cart.png" width="820"><br><sub>Chromium, the store and its services, all running inside one browser tab</sub></p>
 
 > [!IMPORTANT]
-> **This is experimental, and slower than a normal server.** Starting the store takes 2.5 to 3.5 minutes on
-> our test laptop, and the first visit to a page can take minutes. Use it for test data only, never for production or customer data. See
+> **This is experimental.** Use it for test data only, never for production or customer data. See
 > [Security](SECURITY.md).
+
+It is built on [Unkernel](https://github.com/pithings/unkernel), which runs unmodified arm64 Linux programs in
+WebAssembly.
 
 ## What works today
 
@@ -54,7 +75,7 @@ The results come from one laptop (Intel i7-4810MQ, 16 GB, with little memory fre
 computers will differ. [Every automated check, with its time and output](docs/compatibility.md). The desktop
 is not in there, because it was tested by hand: see [what was checked](docs/desktop.md#what-was-tested).
 
-## Quick start
+## Step by step
 
 You need **Linux**, [Node.js 24 or newer](https://nodejs.org), Git, **Chrome or Edge**,
 and an internet connection for the setup. Allow about 10 GiB of free disk space for the store. It has been tested
@@ -73,7 +94,8 @@ npm ci
 | [**2. Store desktop**](#2-the-store-on-the-desktop) | The desktop with the store and Chromium inside, in one tab | about 50 minutes | 5 GiB |
 | [**3. Local store**](#3-the-store-in-your-own-browser) | The store in your normal browser. The fastest to use | about 35 minutes | 5 GiB |
 
-The times are from our test laptop. Building and downloading also depend on your connection.
+The times are from our older test laptop. A faster computer should need a fraction of them. Building and
+downloading also depend on your connection.
 
 ### 1. Linux desktop in a browser tab
 
