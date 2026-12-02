@@ -16,15 +16,26 @@ index a21fddd..0f6fdbb 100644
  /** Every app, hidden ones too, in the groups' order. */
  export const APPS: App[] = GROUPS.flatMap((g) => g.apps);
 diff --git a/web/src/boot.ts b/web/src/boot.ts
-index 05a9eb8..0ef6d48 100644
+index 05a9eb8..fb7cb0c 100644
 --- a/web/src/boot.ts
 +++ b/web/src/boot.ts
-@@ -136,7 +136,15 @@ function autoRebootAllowed(): boolean {
+@@ -36,7 +36,7 @@ import { createDisplayUi } from "./display.ts";
+ import { isPageChrome, ownsKeys } from "./focus.ts";
+ import { agoSince, capitalize, fmtMiB, fmtS, fmtSize, plural } from "./format.ts";
+ import { KW } from "./kw.ts";
+-import { showcaseFromUrl, waitPort } from "./launcher.ts";
++import { launch, showcaseFromUrl, waitPort } from "./launcher.ts";
+ import { browserNet, browserNetSpec } from "./net.ts";
+ import { openCommand } from "./open.ts";
+ import { store } from "./prefs.ts";
+@@ -136,7 +136,17 @@ function autoRebootAllowed(): boolean {
  	return true;
  }
  
 +/** magento2-unkernel: where the page asks for the store's disk. */
 +const M2UK_STORE = import.meta.env.VITE_M2UK_STORE as string | undefined;
++/** magento2-unkernel: the store's disk is attached (not the Linux desktop's own disk). */
++let m2ukStoreAttached = false;
 +
  export function start(): void {
 +	// magento2-unkernel: no guest preview. It would show guest pages at this page's own address, where they
@@ -35,7 +46,7 @@ index 05a9eb8..0ef6d48 100644
  	const ui = KW.ui!;
  	const cfg = KW.config;
  	KW.started = true;
-@@ -289,7 +297,7 @@ export function start(): void {
+@@ -289,7 +299,7 @@ export function start(): void {
  			(st.persisted ? "not evicted under storage pressure" : st.persisted === false ? "the browser may evict the saved disks under storage pressure (it did not grant navigator.storage.persist())" : "") + kept);
  	}
  	/** Worker mode: the worker's latest snapshot of the data disk (spec 0), if it was built. */
@@ -44,7 +55,7 @@ index 05a9eb8..0ef6d48 100644
  	/** Where a disk is kept, as the status line says it: "IndexedDB kwdisk:kwdata-v1" or "OPFS kwdisk/kwdata-v1". */
  	const whereKept = (backend: string | undefined, store: string | undefined) => (backend === "opfs" ? `OPFS ${store?.replace(":", "/") ?? ""}` : `IndexedDB ${store ?? ""}`);
  	/**
-@@ -493,6 +501,17 @@ export function start(): void {
+@@ -493,6 +503,18 @@ export function start(): void {
  		else if (otherTab) data = { disk: null, lock: diskLock, backend, reason: OTHER_TAB };
  		else {
  			const lock = diskLock ?? await acquireDiskLock();
@@ -56,13 +67,14 @@ index 05a9eb8..0ef6d48 100644
 +				const store = await r.json() as { linux: true } | { linux?: undefined; url: string; persist: string };
 +				if (!store.linux) {
 +					data = { disk: null, lock, backend: "idb", from: "the store's disk", spec: true };
++					m2ukStoreAttached = true;
 +					return [{ kind: "http", url: store.url, persist: store.persist }];
 +				}
 +			}
  			let why: string | null = null;
  			if (backend === "opfs" && !(await opfsAvailable())) why = "the browser refused OPFS (navigator.storage.getDirectory(), e.g. in a private window)";
  			else if (backend === "opfs") why = await migrationCheck();
-@@ -548,6 +567,7 @@ export function start(): void {
+@@ -548,6 +570,7 @@ export function start(): void {
  	addEventListener("pagehide", () => { void KW.sync!(); });
  	/** Download the data disk as a .kwsparse.gz file (synced first). */
  	KW.exportData = async () => {
@@ -70,7 +82,7 @@ index 05a9eb8..0ef6d48 100644
  		const d = data?.disk;
  		const w = d ? undefined : workerData();
  		if (w && vm instanceof WorkerKernel) {
-@@ -565,6 +585,7 @@ export function start(): void {
+@@ -565,6 +588,7 @@ export function start(): void {
  		return r;
  	};
  	async function takeOverData() {
@@ -78,7 +90,24 @@ index 05a9eb8..0ef6d48 100644
  		if (data?.lock && !data.lock.held) throw new Error("the data disk is open in another tab; close it first");
  		if (!data?.lock && !(await acquireDiskLock()).held) throw new Error("the data disk is open in another tab; close it first");
  		if (cfg.worker) {
-@@ -1860,6 +1881,7 @@ export function start(): void {
+@@ -677,6 +701,16 @@ export function start(): void {
+ 	KW.ready = () => guestReady;
+ 	// ?showcase: the scripted tour of the demos (launcher.ts).
+ 	void guestReady.then(showcaseFromUrl, () => {});
++	// magento2-unkernel: ?autostart=1 opens the store once the guest is up, with the Magento folder's Open store,
++	// if the store's disk is attached. Open store itself joins a start that is already running.
++	if (M2UK_STORE && new URLSearchParams(location.search).get("autostart") === "1") {
++		void guestReady.then(async () => {
++			if (!m2ukStoreAttached) return;
++			const { APPS } = await import("./apps/index.ts");
++			const app = APPS.find((a) => a.id === "store-open");
++			if (app) await launch(app);
++		}, () => {}).catch((e: unknown) => KW.ui?.toast(`Open store: ${(e as Error)?.message ?? e}`));
++	}
+ 	// Fresh apk indexes, fetched by the page over Wisp and pushed in once user space runs (apk.ts).
+ 	if (cfg.net && alpine) void guestReady.then((vm) => prefetchApkIndexes(vm, { servers: cfg.wisp, log: (m) => ui.log(m, "h") }), () => {});
+ 	// What the base booted (/run/kw-base: the image id, the upper layer), for the
+@@ -1860,6 +1894,7 @@ export function start(): void {
  				throw tag(e, "distro", "kernel");
  			}
  		}
@@ -86,7 +115,7 @@ index 05a9eb8..0ef6d48 100644
  		if (!cfg.worker) dataDisks = await openData(module, await dataSize());
  
  		await termReady.catch((e: unknown) => { throw tag(e, "terminal", ""); }); // the console needs it (and its size)
-@@ -2069,7 +2091,7 @@ export function start(): void {
+@@ -2069,7 +2104,7 @@ export function start(): void {
  			ui$().subscribe(row);
  		}
  		// The guest preview (preview.ts) relays /vm/<id>/<port>/ to vm.fetch().

@@ -99,7 +99,7 @@ createServer((req, res) => {
   const given = url.pathname === "/open" ? url.searchParams.get("key") : null;
   if (given !== null && same(given)) {
     res.writeHead(303, {
-      location: linux ? "/?distro=debian&mem=2048&cpus=4&worker=1" : "/?distro=debian&mem=3584&cpus=4&worker=1&net=0",
+      location: linux ? "/?distro=debian&mem=2048&cpus=4&worker=1" : "/?distro=debian&mem=3584&cpus=4&worker=1&net=0&autostart=1",
       "cache-control": "no-store", "referrer-policy": "no-referrer",
       "set-cookie": `${COOKIE}=${key}; HttpOnly; SameSite=Strict; Path=/`,
     }).end();

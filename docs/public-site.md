@@ -33,6 +33,12 @@ On Cloudflare, at <https://magento2-unkernel.pages.dev>, from the same laptop on
 profile: Linux started in 14.5 s, **Start store** took 5 min 31 s, and Chromium needed about 4 minutes and one
 reload for the first home page. Ranges across parts, `If-None-Match` and the 404 page were checked with curl.
 
+With **Open store** (started by itself from the launch link, `autostart=1`), through `npm run public:preview`
+on the same laptop with a new profile: the store was ready 8 min 17 s after it began, Chromium showed the
+progress page from about 3 min 46 s, and turned into the shop by itself, with no reload. Chromium starting at
+the same time slows search's start by about as much as it saves, so the whole wait is about the same as
+starting by hand; what changed is that nothing needs a click, progress shows, and the first page is not blank.
+
 Not tested yet: a second visit (the browser caches what it read), the admin in this
 desktop, and other computers.
 

@@ -26,10 +26,10 @@ real Linux kernel compiled to WebAssembly. No virtual machine and no Docker on y
 
 **Try it online, with nothing to install: <https://magento2-unkernel.pages.dev>**
 
-Open it in desktop Chrome or Edge with about 5 GB of free memory, choose **Launch the desktop**, then
-**Magento → Start store** and **Storefront**. The store comes ready installed. On our older test laptop, Linux
-starts in about 15 seconds, the store in about 5.5 minutes, and the first shop page about 4 minutes later.
-If Chromium's page stays blank, press its reload button. A first visit downloads about 1.4 GB.
+Open it in desktop Chrome or Edge with about 5 GB of free memory, and choose **Launch the desktop**. That is
+the only click: the store comes ready installed and starts by itself, with a progress bar, and Chromium in the
+desktop turns into the shop when it is ready. On our older test laptop that took about 9 minutes, and a first
+visit downloads about 1.4 GB.
 
 **Or run it on your own computer.** You need Linux, [Node.js 24 or newer](https://nodejs.org), Git and Chrome or Edge.
 

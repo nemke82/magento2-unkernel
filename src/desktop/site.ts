@@ -14,7 +14,7 @@ import { buildDir, deployDir, partsDir, siteDir } from "./paths.ts";
 
 export const PREVIEW_PORT = 8091;
 /** What the local store desktop uses too. */
-const DESKTOP_QUERY = "?distro=debian&mem=3584&cpus=4&worker=1&net=0";
+const DESKTOP_QUERY = "?distro=debian&mem=3584&cpus=4&worker=1&net=0&autostart=1";
 const REPO_URL = "https://github.com/nemke82/magento2-unkernel";
 
 export const publicDesktopDir = join(PUBLIC_STORE_DIR, "../desktop");
