@@ -18,7 +18,7 @@ const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml",
   ".png": "image/png", ".webmanifest": "application/manifest+json", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8",
-  ".woff2": "font/woff2",
+  ".woff2": "font/woff2", ".mp4": "video/mp4", ".jpg": "image/jpeg",
 };
 
 /** The site's _headers, read as Cloudflare Pages reads the simple cases used here: a path, or a prefix ending in "*". */

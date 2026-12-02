@@ -28,6 +28,8 @@
   h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 .5rem; letter-spacing: -.02em; }
   h2 { font-size: 1.15rem; margin: 2.5rem 0 .75rem; }
   .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 1.75rem; max-width: 40rem; }
+  .video { margin: 0 0 1.75rem; }
+  .video video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--line); display: block; background: #000; }
   .launch { display: inline-block; background: var(--accent); color: var(--accent-fg); font-weight: 650; font-size: 1.1rem;
     padding: .8rem 1.6rem; border-radius: 10px; text-decoration: none; }
   .launch:hover { filter: brightness(1.08); }
@@ -55,6 +57,15 @@
   <h1>A Magento store, running inside this browser tab</h1>
   <p class="lead">Magento Open Source {{STORE_VERSION}} with nginx, PHP, MariaDB, Valkey and OpenSearch, on a Linux desktop
     that runs in WebAssembly. Chromium inside the desktop shows the store. Nothing to install.</p>
+
+  <figure class="video">
+    <!-- Loads only when played: 5 MB, from this site. -->
+    <video controls playsinline preload="none" poster="/video-poster.jpg" width="1280" height="720"
+      aria-label="A 22-second video: a Magento store running inside one browser tab, and how it works">
+      <source src="/video.mp4" type="video/mp4">
+      <a href="/video.mp4">Watch the video</a>
+    </video>
+  </figure>
 
   <a class="launch" href="{{DESKTOP_URL}}">Launch the desktop</a>
   <p id="check" role="status"></p>
