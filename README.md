@@ -15,7 +15,9 @@
   <a href="docs/compatibility.md">Test results</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="docs/desktop.md">Desktop</a> ·
-  <a href="docs/public-site.md">Website</a>
+  <a href="docs/public-site.md">Website</a> ·
+  <a href="docs/customizing.md">Customizing</a> ·
+  <a href="docs/faq.md">FAQ</a>
 </p>
 
 https://github.com/user-attachments/assets/7bb9bc6e-5b8b-4d1b-b02c-9ee5dccbdfea
@@ -296,6 +298,9 @@ compatibility page is generated from those files.
 ## Contributing
 
 Results from other computers are very welcome, failures included. See [Contributing](CONTRIBUTING.md).
+Questions and ideas go in [Discussions](https://github.com/nemke82/magento2-unkernel/discussions), and the
+[FAQ](docs/faq.md) answers the common ones. Want your own module or theme in the store? See
+[Customizing](docs/customizing.md).
 
 ## License and credits
 

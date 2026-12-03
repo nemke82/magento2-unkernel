@@ -1,0 +1,21 @@
+name: An idea for a feature
+description: Something you would like the sandbox to do. For open questions, Discussions is better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do
+      description: The task, rather than the solution. For example "show a client my module without them installing anything".
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+  - type: checkboxes
+    id: roadmap
+    attributes:
+      label: Roadmap
+      options:
+        - label: I looked at the [roadmap](https://github.com/nemke82/magento2-unkernel/blob/main/ROADMAP.md) and it is not there yet.

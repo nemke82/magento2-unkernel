@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/nemke82/magento2-unkernel/discussions
+    about: How do I…, can it…, show what you made. Please ask here, not in an issue.
+  - name: A security problem
+    url: https://github.com/nemke82/magento2-unkernel/security/advisories/new
+    about: Report it privately. Please do not open a public issue.
+  - name: Frequently asked questions
+    url: https://github.com/nemke82/magento2-unkernel/blob/main/docs/faq.md
+    about: Memory, speed, browsers, your own code, and more.

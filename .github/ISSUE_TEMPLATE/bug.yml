@@ -1,0 +1,47 @@
+name: Something does not work
+description: The website, the desktop, the store or an npm command fails or behaves wrongly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Please never paste passwords, `credentials.json`, keys, tokens, `auth.json` or customer data.
+        `npm run desktop` prints a private link with `/open?key=…`: remove the key before pasting its output.
+        Only the demo login shown on magento2-unkernel.pages.dev is public and fine to mention.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - The website (magento2-unkernel.pages.dev)
+        - npm run store
+        - npm run desktop or desktop:linux
+        - npm run public:* (making your own website)
+        - A probe or npm run check
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: The exact steps, and the last lines of the output or the error, with keys and passwords removed.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 143, Edge 143…
+  - type: input
+    id: computer
+    attributes:
+      label: Computer
+      description: OS, CPU and memory. For npm commands, also `node --version`.
+      placeholder: Fedora 44, i7-4810MQ, 16 GB, Node 24.23.0
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: A release tag (for example v2026.12.03) or the commit, from `git rev-parse --short HEAD`.

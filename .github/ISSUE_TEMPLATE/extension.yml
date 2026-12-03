@@ -1,0 +1,30 @@
+name: My extension, theme or code does not work here
+description: A Magento module, theme or Composer package that works elsewhere but not in this sandbox.
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read [Customizing](https://github.com/nemke82/magento2-unkernel/blob/main/docs/customizing.md)
+        first: adding your own code is not a supported feature yet. Never paste `auth.json`, Marketplace keys
+        or private repository tokens.
+  - type: input
+    id: package
+    attributes:
+      label: Package or module
+      description: Its Composer name and version, or a link to its public repository.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How you added it, and what went wrong
+      description: The commands you ran and the error, from bin/magento, Composer or var/log. Remove keys, tokens, passwords and URLs that contain them.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: needs
+    attributes:
+      label: What it needs
+      description: Services or PHP extensions it uses beyond a standard store, such as RabbitMQ, cron or ionCube.
