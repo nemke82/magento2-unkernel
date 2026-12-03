@@ -23,23 +23,45 @@ $products = $om->get(ProductRepositoryInterface::class);
 
 $input = json_decode(stream_get_contents(STDIN), true, 8, JSON_THROW_ON_ERROR);
 
-// Two-factor login stays on. No mail leaves the guest.
+// No mail leaves the guest. Two-factor login stays on, unless a project turned its module off.
 $config = $om->get(WriterInterface::class);
-$config->save('twofactorauth/general/force_providers', Google::CODE);
+$tfa = $om->get(\Magento\Framework\Module\Manager::class)->isEnabled('Magento_TwoFactorAuth');
+if ($tfa) {
+    $config->save('twofactorauth/general/force_providers', Google::CODE);
+}
 $config->save('system/smtp/disable', '1');
 $om->get(ReinitableConfigInterface::class)->reinit();
 
-// As security:tfa:google:set-secret does.
 $user = $om->get(UserFactory::class)->create()->loadByUsername($input['adminUser']);
+if (isset($input['adminPassword'])) {
+    // An imported database: the sandbox's admin is made, or, if the store has one of that name, reset.
+    if (!$user->getId()) {
+        $role = $om->get(\Magento\Authorization\Model\ResourceModel\Role\CollectionFactory::class)->create()
+            ->addFieldToFilter('role_type', 'G')->addFieldToFilter('parent_id', 0)
+            ->addFieldToFilter('role_name', 'Administrators')->getFirstItem();
+        if (!$role->getId()) {
+            throw new RuntimeException('the store has no Administrators role to give the sandbox admin');
+        }
+        $user->setUserName($input['adminUser'])->setFirstName('Sandbox')->setLastName('Admin')
+            ->setEmail('sandbox-admin@example.invalid')->setRoleId((int)$role->getId());
+    }
+    $user->setPassword($input['adminPassword'])->setIsActive(1)->setLockExpires(null)->setFailuresNum(0)->save();
+    echo "admin ready\n";
+}
 if (!$user->getId()) {
     throw new RuntimeException('the admin user does not exist');
 }
-$om->get(Google::class)->setSharedSecret((int)$user->getId(), $input['totpSecret']);
-$om->get(UserConfigManagerInterface::class)->addProviderConfig(
-    (int)$user->getId(),
-    Google::CODE,
-    [UserConfigManagerInterface::ACTIVE_CONFIG_KEY => true]
-);
+if ($tfa) {
+    // As security:tfa:google:set-secret does.
+    $om->get(Google::class)->setSharedSecret((int)$user->getId(), $input['totpSecret']);
+    $om->get(UserConfigManagerInterface::class)->addProviderConfig(
+        (int)$user->getId(),
+        Google::CODE,
+        [UserConfigManagerInterface::ACTIVE_CONFIG_KEY => true]
+    );
+} else {
+    echo "two-factor login is off in this project\n";
+}
 
 foreach ($input['products'] as $row) {
     try {

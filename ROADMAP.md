@@ -22,8 +22,9 @@ feature is in the repository and working. The desktop was [tested by hand](docs/
 
 ## P1: public alpha
 
-- [ ] **Your own code:** modules, themes and Composer packages from a configuration file, also on public
-      websites ([plan](docs/customizing.md#your-own-module-theme-or-packages-the-plan))
+- [x] **Your own project** from a Git repository or a folder, with a fresh database or a dump, run with no
+      network ([guide](docs/your-project.md))
+- [ ] Your own project on a public website, and a quick edit loop that copies changed files
 - [ ] A configuration file with a schema, service profiles, and versions matched to each store release
 - [x] A fresh install in stages that skips the finished ones
 - [ ] Test stopping it in the middle of each stage

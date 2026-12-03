@@ -1,9 +1,9 @@
 # Customizing
 
-Short version: **adding your own code is not a supported feature yet.** It is what we are building next. This
-page says what you can change today, and how the feature is planned.
+**To run your own Magento project** (a Git repository or a folder, with a fresh database or your own dump), see
+[Your own Magento project](your-project.md). This page is about changing the sandbox itself.
 
-## What you can change today
+## The sandbox itself
 
 All of these are in the source, so they need a clone of the repository.
 
@@ -23,31 +23,12 @@ first.
 The Magento version and `src/store/composer.lock` are pinned on purpose. Changing them means the whole store is
 tested again (`npm run probe -- d1`, about an hour).
 
-## Your own module, theme or packages: the plan
+## Still planned
 
-One configuration file, read by `npm run store` when it installs a new store:
-
-```jsonc
-// m2uk.config.json — a sketch, not working yet
-{
-  "copy": ["./app/code/Vendor/Module", "./app/design/frontend/Vendor/theme"],
-  "composer": {
-    "repositories": [{ "type": "vcs", "url": "https://github.com/vendor/module" }],
-    "require": { "vendor/module": "^1.2" }
-  },
-  "store": { "name": "My demo", "currency": "EUR", "locale": "de_DE" }
-}
-```
-
-- The install copies the folders in, adds the packages, then runs `setup:upgrade`, compiles and deploys static
-  files, so the store starts with your code already working.
-- **Private packages** (Marketplace keys, Git tokens in `auth.json`) are planned for your own stores only. A
-  deleted file can still leave traces in a raw disk image, and the leak check that guards public disks does
-  not look for these keys today. A public disk will take only public packages, until the pipeline keeps
-  credentials out of the image entirely. Check that a package's license lets you redistribute it, too.
-- A command to copy changed files into a running store and clear its cache, for a quick edit loop.
-- The same file works for a public website, with public packages, so a module's vendor can give clients a live
-  demo link.
+- A command that copies changed files into a running store and clears its cache, for a quick edit loop.
+- Your own project on a [public website](public-site.md), with public packages only, so a module's vendor can
+  give clients a live demo link.
+- Anonymizing a dump's customer data, instead of leaving it out.
 
 Ideas or a use case? Add them in [Discussions](https://github.com/nemke82/magento2-unkernel/discussions).
 

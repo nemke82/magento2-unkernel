@@ -37,21 +37,24 @@ store starts in about 2.5 minutes. See [Start here](../README.md#start-here).
 
 **Can I run it in production?** No. This is a development sandbox. See [Security](../SECURITY.md).
 
-**Can I import my live store?** Not yet, and please do not try with production data: nothing yet stops its
-cron jobs, emails, webhooks or payments from reaching the outside. A safe import is on the
-[roadmap](../ROADMAP.md).
+**Can I import my live store?** Its code and a database dump, yes: see
+[Your own Magento project](your-project.md#2-your-code-with-your-database). The store then runs with no
+network, so its cron jobs, emails, webhooks and payments cannot reach the outside. Leave customers and orders
+out of the dump: the sandbox asks you to. Never run it on production itself.
 
 ## Your own code
 
-**Can I add my own module, theme or Composer packages?** Not as a supported feature yet. It is the next
-feature we are building. See [Customizing](customizing.md) for what you can change today and the plan.
+**Can I run my own Magento project?** Yes, from a Git repository or a folder:
+`npm run store -- --from <repository or folder>`. See [Your own Magento project](your-project.md). Your
+modules, theme and Composer packages come with it.
 
 **Can I make a website like magento2-unkernel.pages.dev with my extension in it?** Not yet. Today you can
 publish the standard demo store on your own Cloudflare account with the tools in this repository: see
-[Make it a website](public-site.md). Your own code on it comes with the feature above.
+[Make it a website](public-site.md). Your own code on it is planned.
 
-**Can I use Adobe Commerce, Mage-OS, or another Magento version?** Not yet. The installer pins Magento Open
-Source 2.4.8-p5 and an exact `composer.lock`, and each version is tested before it is supported.
+**Can I use Adobe Commerce, Mage-OS, or another Magento version?** The demo store is Magento Open Source
+2.4.8-p5. Your own project can be any 2.4.8 patch, Open Source or Adobe Commerce, with your `auth.json`.
+Other versions need another PHP than the guest's 8.4, so they are not supported yet.
 
 ## Other
 

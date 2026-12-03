@@ -22,6 +22,10 @@ const dataRoot = join(homedir(), ".local/share/magento2-unkernel");
 export const PRIVATE_STORE_DIR = join(dataRoot, "store");
 /** The store that goes on a public website. Its logins are published with it, so it is never your own. */
 export const PUBLIC_STORE_DIR = join(dataRoot, "public/store");
+/** Stores made from your own projects, one directory each, named with --name. */
+export const PROJECTS_DIR = join(dataRoot, "projects");
+/** Git clones of those projects, made on this computer. */
+export const SOURCES_DIR = join(homedir(), ".cache/magento2-unkernel/sources");
 /**
  * M2UK_PUBLIC=1 picks the public store, always at its fixed place. M2UK_STORE_DIR picks any other directory,
  * for tests, and never together with M2UK_PUBLIC: then a public disk could be made from some other store.

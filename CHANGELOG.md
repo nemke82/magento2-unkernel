@@ -1,6 +1,14 @@
 # Changelog
 
-Releases use calendar versions: `vYYYY.MM.DD`.
+Releases use calendar versions: `vYYYY.MM.DD`, and `vYYYY.MM.DD.N` for another release on the same day.
+
+## v2026.12.03.1
+
+- **Your own Magento project:** `npm run store -- --from <Git URL or folder>` installs your codebase (Magento
+  2.4.8) with a fresh database, or with your own dump, media and crypt key (`--database`, `--media`,
+  `--crypt-key-file`). The guest fetches the code with its network on, then runs everything else with it off.
+  A dump with customers or orders is refused unless allowed, and schema upgrades need `--allow-upgrade`.
+  Guide: [docs/your-project.md](docs/your-project.md)
 
 ## v2026.12.03
 

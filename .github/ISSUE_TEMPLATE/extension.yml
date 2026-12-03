@@ -5,9 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please read [Customizing](https://github.com/nemke82/magento2-unkernel/blob/main/docs/customizing.md)
-        first: adding your own code is not a supported feature yet. Never paste `auth.json`, Marketplace keys
-        or private repository tokens.
+        Please read [Your own Magento project](https://github.com/nemke82/magento2-unkernel/blob/main/docs/your-project.md)
+        first. Never paste `auth.json`, Marketplace keys, private repository tokens, crypt keys or data from a dump.
   - type: input
     id: package
     attributes:

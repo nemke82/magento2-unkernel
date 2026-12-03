@@ -16,7 +16,7 @@
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="docs/desktop.md">Desktop</a> ·
   <a href="docs/public-site.md">Website</a> ·
-  <a href="docs/customizing.md">Customizing</a> ·
+  <a href="docs/your-project.md">Your project</a> ·
   <a href="docs/faq.md">FAQ</a>
 </p>
 
@@ -51,6 +51,13 @@ git clone https://github.com/nemke82/magento2-unkernel.git && cd magento2-unkern
 
 Then open the link it prints. That's it. To get the store inside the browser-tab desktop too, see
 [the store desktop](#2-the-store-on-the-desktop).
+
+**Run your own Magento project** (2.4.8), from a Git repository or a folder, with a fresh database or your own
+dump. It runs with its network off. See [Your own Magento project](docs/your-project.md).
+
+```sh
+npm run store -- --from git@github.com:you/shop.git
+```
 
 > [!NOTE]
 > **How long the first install takes depends on your computer.** On our older test laptop (Intel i7-4810MQ,
@@ -299,8 +306,7 @@ compatibility page is generated from those files.
 
 Results from other computers are very welcome, failures included. See [Contributing](CONTRIBUTING.md).
 Questions and ideas go in [Discussions](https://github.com/nemke82/magento2-unkernel/discussions), and the
-[FAQ](docs/faq.md) answers the common ones. Want your own module or theme in the store? See
-[Customizing](docs/customizing.md).
+[FAQ](docs/faq.md) answers the common ones. To change the sandbox itself, see [Customizing](docs/customizing.md).
 
 ## License and credits
 
